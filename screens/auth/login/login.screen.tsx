@@ -30,10 +30,8 @@ import {
 import { useState } from "react";
 import { commonStyles } from "@/styles/common/common.styles";
 import { router } from "expo-router";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
+import { supabase } from "@/utils/supabase";
 import { Toast } from "react-native-toast-notifications";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function LoginScreen() {
   const [isPasswordVisible, setPasswordVisible] = useState(false);
@@ -94,22 +92,19 @@ export default function LoginScreen() {
   };
 
   const handleSignIn = async () => {
-    await axios
-      .post(`${SERVER_URI}/login`, {
-        email: userInfo.email,
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: userInfo.email.trim().toLowerCase(),
         password: userInfo.password,
-      })
-      .then(async (res) => {
-        await AsyncStorage.setItem("access_token", res.data.accessToken);
-        await AsyncStorage.setItem("refresh_token", res.data.refreshToken);
-        router.push("/(tabs)");
-      })
-      .catch((error) => {
-        console.log(error);
-        Toast.show("Email or password is not correct!", {
-          type: "danger",
-        });
       });
+      if (error) throw error;
+      router.push("/(tabs)");
+    } catch (error) {
+      console.error(error);
+      Toast.show("Email or password is not correct!", {
+        type: "danger",
+      });
+    }
   };
 
   return (

@@ -1,0 +1,590 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum AgeBand {
+  KIDS
+  TEENS
+  ADULTS
+}
+
+enum ItemType {
+  MCQ
+  SHORT_TEXT
+  ESSAY
+  CODE_SNIPPET
+  FLASHCARD
+  INTERVIEW
+}
+
+enum SessionMode {
+  DAILY_5
+  LIGHTNING_60S
+  BOSS_BATTLE
+  TOPIC_PRACTICE
+}
+
+enum ActivityEventType {
+  VIDEO_CHECKPOINT
+  SIMULATION
+  SCENARIO
+}
+
+enum JobApplicationStatus {
+  SAVED
+  APPLIED
+  WITHDRAWN
+}
+
+enum OrgRole {
+  SUPER_ADMIN
+  ORG_OWNER
+  ORG_ADMIN
+  INSTRUCTOR
+  PARENT
+  STUDENT
+}
+
+model User {
+  id                      String                   @id @db.Uuid
+  email                   String                   @unique
+  name                    String
+  role                    Role                     @default(STUDENT)
+  ageBand                 AgeBand?
+  avatar                  Json?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  attemptEvents           AttemptEvent[]
+  topicMastery            UserTopicMastery[]
+  stats                   UserStats?
+  evaluations             AiEvaluation[]
+  aiUsage                 AiDailyUsage[]
+  subscriptions           Subscription[]
+  paymentTransactions     PaymentTransaction[]
+  questions               Question[]
+  answers                 Answer[]
+  reviews                 Review[]
+  mediaProgress           MediaProgress[]
+  activityEvents          ActivityEvent[]
+  authoredBlogPosts       BlogPost[]               @relation("BlogAuthor")
+  resumes                 Resume[]
+  jobApplications         JobApplication[]
+  memberships             Membership[]
+  parentLinks             ParentStudentLink[]      @relation("ParentLinks")
+  studentLinks            ParentStudentLink[]      @relation("StudentLinks")
+  enrollments             Enrollment[]
+  recommendationDecisions RecommendationDecision[]
+
+  @@index([role, createdAt])
+}
+
+model Track {
+  id               String         @id @default(uuid()) @db.Uuid
+  name             String         @map("title")
+  slug             String         @unique
+  description      String         @default("")
+  organizationId   String?        @db.Uuid
+  isActive         Boolean        @default(true)
+  level            String         @default("Beginner")
+  thumbnail        Json?
+  price            Decimal        @default(0) @db.Decimal(12, 2)
+  estimatedPrice   Decimal        @default(0) @db.Decimal(12, 2)
+  currency         String         @default("NGN") @db.VarChar(3)
+  passDurationDays Int?
+  ratings          Float          @default(0)
+  purchased        Int            @default(0)
+  benefits         Json           @default("[]")
+  prerequisites    Json           @default("[]")
+  tags             String         @default("")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  subjects         Subject[]
+  subscriptions    Subscription[]
+  reviews          Review[]
+  questions        Question[]
+
+  @@index([createdAt])
+  @@index([price])
+}
+
+model Subject {
+  id          String   @id @default(uuid()) @db.Uuid
+  trackId     String   @db.Uuid
+  name        String   @map("title")
+  slug        String
+  description String   @default("")
+  orderIndex  Int      @default(0) @map("sortOrder")
+  createdAt   DateTime @default(now())
+  track       Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  topics      Topic[]
+
+  @@unique([trackId, name])
+  @@unique([trackId, slug])
+  @@index([trackId, orderIndex])
+}
+
+model Topic {
+  id          String             @id @default(uuid()) @db.Uuid
+  subjectId   String             @db.Uuid
+  name        String             @map("title")
+  slug        String
+  description String             @default("")
+  orderIndex  Int                @default(0) @map("sortOrder")
+  createdAt   DateTime           @default(now())
+  subject     Subject            @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  items       Item[]
+  mastery     UserTopicMastery[]
+  events      AttemptEvent[]
+
+  @@unique([subjectId, name])
+  @@unique([subjectId, slug])
+  @@index([subjectId, orderIndex])
+}
+
+model Item {
+  id               String         @id @default(uuid()) @db.Uuid
+  topicId          String         @db.Uuid
+  organizationId   String?        @db.Uuid
+  type             ItemType
+  prompt           String
+  optionsJson      Json           @default("[]") @db.JsonB
+  correctOption    String?
+  difficulty       Int            @default(3)
+  estimatedSeconds Int            @default(60)
+  explanationsJson Json           @default("{}") @db.JsonB
+  metadataJson     Json?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  topic            Topic          @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  attemptEvents    AttemptEvent[]
+  evaluations      AiEvaluation[]
+  questions        Question[]
+
+  @@index([topicId, type, difficulty])
+  @@index([createdAt])
+}
+
+model AttemptEvent {
+  id                 String      @id @default(uuid()) @db.Uuid
+  userId             String      @db.Uuid
+  itemId             String      @db.Uuid
+  topicId            String      @db.Uuid
+  isCorrect          Boolean
+  selectedOption     String?
+  timeSpentMs        Int
+  changedAnswerCount Int         @default(0)
+  hintUsed           Boolean     @default(false)
+  sessionMode        SessionMode
+  createdAt          DateTime    @default(now())
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item               Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  topic              Topic       @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, topicId, createdAt])
+  @@index([itemId, createdAt])
+}
+
+model MediaProgress {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  lessonId        String
+  lastPositionSec Int      @default(0)
+  maxUnlockedSec  Int      @default(0)
+  totalWatchedSec Int      @default(0)
+  completed       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+}
+
+model ActivityEvent {
+  id             String            @id @default(uuid()) @db.Uuid
+  userId         String            @db.Uuid
+  organizationId String?           @db.Uuid
+  lessonId       String
+  type           ActivityEventType
+  eventName      String
+  videoTimestamp Float?
+  metadataJson   Json              @default("{}") @db.JsonB
+  createdAt      DateTime          @default(now())
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson         Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([lessonId, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model UserTopicMastery {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  topicId       String   @db.Uuid
+  masteryScore  Float    @default(0)
+  avgTimeMs     Float    @default(0)
+  correctStreak Int      @default(0)
+  attemptCount  Int      @default(0)
+  correctCount  Int      @default(0)
+  nextReviewAt  DateTime @default(now())
+  commonTrapTag String?
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic         Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+  @@index([userId, nextReviewAt])
+  @@index([topicId, masteryScore])
+}
+
+model UserStats {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @unique @db.Uuid
+  xp             Int       @default(0)
+  currentStreak  Int       @default(0)
+  longestStreak  Int       @default(0)
+  streakFreezes  Int       @default(0)
+  lastActiveDate DateTime? @db.Date
+  updatedAt      DateTime  @updatedAt
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([xp(sort: Desc)])
+}
+
+model AiEvaluation {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  itemId     String   @db.Uuid
+  answerText String   @db.Text
+  answerHash String
+  score      Float
+  rubricJson Json     @db.JsonB
+  feedback   String   @db.Text
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item       Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId, answerHash])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model RecommendationDecision {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @db.Uuid
+  featureSnapshot  Json     @db.JsonB
+  source           String   @db.VarChar(8)
+  confidence       Float?
+  recommendedTrack String?
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([source, createdAt])
+}
+
+model AiDailyUsage {
+  id     String   @id @default(uuid()) @db.Uuid
+  userId String   @db.Uuid
+  day    DateTime @db.Date
+  count  Int      @default(0)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([day])
+}
+
+model Subscription {
+  id                   String              @id @default(uuid()) @db.Uuid
+  userId               String              @db.Uuid
+  trackId              String              @db.Uuid
+  paymentTransactionId String?             @db.Uuid
+  hasActivePass        Boolean             @default(false)
+  expiresAt            DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track                Track               @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  paymentTransaction   PaymentTransaction? @relation(fields: [paymentTransactionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, trackId])
+  @@index([userId, trackId, hasActivePass, expiresAt])
+  @@index([trackId, createdAt])
+  @@index([paymentTransactionId])
+}
+
+model PaymentTransaction {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @db.Uuid
+  reference     String         @unique
+  trackIds      String[]       @db.Uuid
+  createdAt     DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@index([userId, createdAt])
+}
+
+model Question {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  trackId   String   @db.Uuid
+  itemId    String   @db.Uuid
+  prompt    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  answers   Answer[]
+
+  @@index([trackId, itemId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Answer {
+  id         String   @id @default(uuid()) @db.Uuid
+  questionId String   @db.Uuid
+  userId     String   @db.Uuid
+  text       String
+  createdAt  DateTime @default(now())
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Review {
+  id        String   @id @default(uuid()) @db.Uuid
+  trackId   String   @db.Uuid
+  userId    String   @db.Uuid
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([trackId, userId])
+  @@index([trackId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model BlogPost {
+  id          String    @id @default(uuid()) @db.Uuid
+  slug        String    @unique
+  title       String
+  excerpt     String    @db.Text
+  contentMd   String    @db.Text
+  coverUrl    String?
+  category    String    @default("General")
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  authorId    String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  author      User      @relation("BlogAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@index([category, isPublished, publishedAt(sort: Desc)])
+}
+
+model Offer {
+  id          String    @id @default(uuid()) @db.Uuid
+  slug        String    @unique
+  title       String
+  description String    @db.Text
+  ctaUrl      String
+  promoCode   String?
+  discountTag String?
+  isActive    Boolean   @default(false)
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isActive, expiresAt])
+}
+
+model JobPosting {
+  id               String           @id @default(uuid()) @db.Uuid
+  title            String
+  companyName      String
+  location         String
+  jobType          String
+  description      String           @db.Text
+  requirementsJson Json?            @db.JsonB
+  salaryRange      String?
+  applicationUrl   String?
+  isActive         Boolean          @default(true)
+  postedAt         DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  applications     JobApplication[]
+
+  @@index([isActive, location, jobType])
+  @@index([isActive, postedAt(sort: Desc)])
+}
+
+model JobApplication {
+  id          String               @id @default(uuid()) @db.Uuid
+  userId      String               @db.Uuid
+  jobId       String               @db.Uuid
+  status      JobApplicationStatus @default(APPLIED)
+  coverLetter String?              @db.Text
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job         JobPosting           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([userId, updatedAt])
+  @@index([jobId, status])
+}
+
+model Resume {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  title        String
+  templateSlug String
+  contentJson  Json     @default("{}") @db.JsonB
+  atsScore     Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt(sort: Desc)])
+}
+
+model Organization {
+  id           String              @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String              @unique
+  customDomain String?             @unique
+  logoUrl      String?
+  primaryColor String?
+  isActive     Boolean             @default(true)
+  seatLimit    Int?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  memberships  Membership[]
+  cohorts      Cohort[]
+  courses      Course[]
+  enrollments  Enrollment[]
+  parentLinks  ParentStudentLink[]
+
+  @@index([isActive])
+}
+
+model Membership {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  role           OrgRole
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId, isActive, role])
+  @@index([organizationId, role, isActive])
+}
+
+model Cohort {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  startsAt       DateTime?
+  endsAt         DateTime?
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  enrollments    Enrollment[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, isActive])
+}
+
+model Course {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String?       @db.Uuid
+  title          String
+  slug           String
+  description    String        @default("") @db.Text
+  isPublished    Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  lessons        Lesson[]
+  enrollments    Enrollment[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, isPublished])
+}
+
+model Lesson {
+  id              String          @id @default(uuid())
+  courseId        String          @db.Uuid
+  title           String
+  slug            String
+  description     String          @default("") @db.Text
+  contentMd       String?         @db.Text
+  videoUrl        String?
+  checkpointsJson Json?           @db.JsonB
+  orderIndex      Int             @default(0)
+  isPublished     Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  course          Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  mediaProgress   MediaProgress[]
+  activityEvents  ActivityEvent[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, orderIndex])
+}
+
+model Enrollment {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  courseId       String       @db.Uuid
+  userId         String       @db.Uuid
+  cohortId       String?      @db.Uuid
+  progressPct    Float        @default(0)
+  enrolledAt     DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cohort         Cohort?      @relation(fields: [cohortId], references: [id], onDelete: SetNull)
+
+  @@unique([courseId, userId])
+  @@index([organizationId, userId, updatedAt])
+  @@index([cohortId])
+}
+
+model ParentStudentLink {
+  id             String       @id @default(uuid()) @db.Uuid
+  parentId       String       @db.Uuid
+  studentId      String       @db.Uuid
+  organizationId String       @db.Uuid
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parent         User         @relation("ParentLinks", fields: [parentId], references: [id], onDelete: Cascade)
+  student        User         @relation("StudentLinks", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, parentId, studentId])
+  @@index([organizationId, parentId])
+  @@index([organizationId, studentId])
+}

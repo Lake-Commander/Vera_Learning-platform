@@ -1,0 +1,34 @@
+{
+  "name": "vera-learning-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "typecheck": "tsc --noEmit",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "next": "16.5.3",
+    "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "18.19.42",
+    "@types/react": "19.3.0",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.16",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.27.0"
+  }
+}

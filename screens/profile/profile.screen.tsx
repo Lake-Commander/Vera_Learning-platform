@@ -21,14 +21,13 @@ import {
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
+import { apiRequest } from "@/utils/api";
+import { supabase } from "@/utils/supabase";
 import { router } from "expo-router";
 
 export default function ProfileScreen() {
   const { user, loading, setRefetch } = useUser();
-  const [image, setImage] = useState<any>(null);
+  const [image, setImage] = useState<string | null>(null);
   const [loader, setLoader] = useState(false);
 
   let [fontsLoaded, fontError] = useFonts({
@@ -44,8 +43,11 @@ export default function ProfileScreen() {
   }
 
   const logoutHandler = async () => {
-    await AsyncStorage.removeItem("access_token");
-    await AsyncStorage.removeItem("refresh_token");
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Could not sign out:", error);
+      return;
+    }
     router.push("/(routes)/login");
   };
 
@@ -58,36 +60,31 @@ export default function ProfileScreen() {
     });
 
     if (!result.canceled) {
-      const base64 = await FileSystem.readAsStringAsync(result.assets[0].uri, {
+      const asset = result.assets[0];
+      const base64 = await FileSystem.readAsStringAsync(asset.uri, {
         encoding: FileSystem.EncodingType.Base64,
       });
       setLoader(true);
-      const base64Image = `data:image/jpeg;base64,${base64}`;
-      setImage(base64Image);
-
-      const accessToken = await AsyncStorage.getItem("access_token");
-      const refreshToken = await AsyncStorage.getItem("refresh_token");
+      const contentType = ["image/jpeg", "image/png", "image/webp"].includes(
+        asset.mimeType ?? ""
+      )
+        ? asset.mimeType
+        : "image/jpeg";
+      const base64Image = `data:${contentType};base64,${base64}`;
+      setImage(asset.uri);
 
       try {
-        const response = await axios.put(
-          `${SERVER_URI}/update-user-avatar`,
-          {
+        await apiRequest("/update-user-avatar", {
+          method: "PUT",
+          body: {
             avatar: base64Image,
           },
-          {
-            headers: {
-              "access-token": accessToken,
-              "refresh-token": refreshToken,
-            },
-          }
-        );
-        if (response.data) {
-          setRefetch(true);
-          setLoader(false);
-        }
+        });
+        setRefetch(true);
       } catch (error) {
+        console.error(error);
+      } finally {
         setLoader(false);
-        console.log(error);
       }
     }
   };
@@ -105,12 +102,11 @@ export default function ProfileScreen() {
             <View style={{ flexDirection: "row", justifyContent: "center" }}>
               <View style={{ position: "relative" }}>
                 <Image
-                  source={{
-                    uri:
-                      image ||
-                      user?.avatar?.url ||
-                      "https://res.cloudinary.com/dshp9jnuy/image/upload/v1665822253/avatars/nrxsg8sd9iy10bbsoenn.png",
-                  }}
+                  source={
+                    image || user?.avatar?.url
+                      ? { uri: image ?? user?.avatar?.url }
+                      : require("@/assets/icons/User.png")
+                  }
                   style={{ width: 90, height: 90, borderRadius: 100 }}
                 />
                 <TouchableOpacity

@@ -9,12 +9,11 @@ import React, { useRef, useState } from "react";
 import Button from "@/components/button/button";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
+import { supabase } from "@/utils/supabase";
 import { Toast } from "react-native-toast-notifications";
 
 export default function VerifyAccountScreen() {
-  const [code, setCode] = useState(new Array(4).fill(""));
+  const [code, setCode] = useState(new Array(6).fill(""));
 
   const inputs = useRef<any>([...Array(4)].map(() => React.createRef()));
 
@@ -23,7 +22,7 @@ export default function VerifyAccountScreen() {
     newCode[index] = text;
     setCode(newCode);
 
-    if (text && index < 3) {
+    if (text && index < 5) {
       inputs.current[index + 1].current.focus();
     }
 
@@ -34,25 +33,28 @@ export default function VerifyAccountScreen() {
 
   const handleSumbit = async () => {
     const otp = code.join("");
-    const activation_token = await AsyncStorage.getItem("activation_token");
+    const email = await AsyncStorage.getItem("activation_email");
 
-    await axios
-      .post(`${SERVER_URI}/activate-user`, {
-        activation_token,
-        activation_code: otp,
-      })
-      .then((res: any) => {
-        Toast.show("Your account activated successfully!", {
-          type: "success",
-        });
-        setCode(new Array(4).fill(""));
-        router.push("/(routes)/login");
-      })
-      .catch((error) => {
-        Toast.show("Your OTP is not valid or expired!", {
-          type: "danger",
-        });
+    try {
+      if (!email) throw new Error("No pending Supabase sign-up was found.");
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token: otp,
+        type: "signup",
       });
+      if (error) throw error;
+      await AsyncStorage.removeItem("activation_email");
+      Toast.show("Your account activated successfully!", {
+        type: "success",
+      });
+      setCode(new Array(6).fill(""));
+      router.replace("/(tabs)");
+    } catch (error) {
+      console.error(error);
+      Toast.show("Your OTP is not valid or expired!", {
+        type: "danger",
+      });
+    }
   };
 
   return (

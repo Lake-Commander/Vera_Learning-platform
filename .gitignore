@@ -7,6 +7,8 @@ node_modules/
 .expo/
 dist/
 web-build/
+backend/.next/
+/backend/generated/
 
 # Native
 *.orig.*
@@ -30,6 +32,7 @@ yarn-error.*
 
 # local env files
 .env*.local
+/backend/.env
 
 # typescript
 *.tsbuildinfo

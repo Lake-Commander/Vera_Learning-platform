@@ -9,10 +9,8 @@ import {
 import React, { useEffect, useState } from "react";
 import Loader from "@/components/loader/loader";
 import { router, useLocalSearchParams } from "expo-router";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { WebView } from "react-native-webview";
+import { apiRequest } from "@/utils/api";
+import { WebView } from "@/utils/course-video";
 import { widthPercentageToDP } from "react-native-responsive-screen";
 import QuestionsCard from "@/components/cards/question.card";
 import { Toast } from "react-native-toast-notifications";
@@ -51,85 +49,57 @@ export default function CourseAccessScreen() {
   }, []);
 
   const fetchCourseContent = async () => {
-    const accessToken = await AsyncStorage.getItem("access_token");
-    const refreshToken = await AsyncStorage.getItem("refresh_token");
-    await axios
-      .get(`${SERVER_URI}/get-course-content/${data._id}`, {
-        headers: {
-          "access-token": accessToken,
-          "refresh-token": refreshToken,
-        },
-      })
-      .then((res: any) => {
-        setisLoading(false);
-        setcourseContentData(res.data.content);
-      })
-      .catch((error) => {
-        setisLoading(false);
-        router.push("/(routes)/course-details");
-      });
+    try {
+      const response = await apiRequest<{ content: CourseDataType[] }>(
+        `/get-course-content/${encodeURIComponent(data._id)}`
+      );
+      setcourseContentData(response.content);
+    } catch (error) {
+      console.error(error);
+      router.push("/(routes)/course-details");
+    } finally {
+      setisLoading(false);
+    }
   };
 
   const handleQuestionSubmit = async () => {
-    const accessToken = await AsyncStorage.getItem("access_token");
-    const refreshToken = await AsyncStorage.getItem("refresh_token");
-
-    await axios
-      .put(
-        `${SERVER_URI}/add-question`,
-        {
+    try {
+      await apiRequest("/add-question", {
+        method: "PUT",
+        body: {
           question: quesion,
           courseId: data?._id,
           contentId: courseContentData[activeVideo]._id,
         },
-        {
-          headers: {
-            "access-token": accessToken,
-            "refresh-token": refreshToken,
-          },
-        }
-      )
-      .then((res) => {
-        setQuesion("");
-        Toast.show("Question created successfully!", {
-          placement: "bottom",
-        });
-        fetchCourseContent();
-      })
-      .catch((error) => {
-        console.log(error);
       });
+      setQuesion("");
+      Toast.show("Question created successfully!", {
+        placement: "bottom",
+      });
+      await fetchCourseContent();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleReviewSubmit = async () => {
-    const accessToken = await AsyncStorage.getItem("access_token");
-    const refreshToken = await AsyncStorage.getItem("refresh_token");
-
-    await axios
-      .put(
-        `${SERVER_URI}/add-review/${data?._id}`,
-        {
+    try {
+      await apiRequest(`/add-review/${encodeURIComponent(data._id)}`, {
+        method: "PUT",
+        body: {
           review,
           rating,
         },
-        {
-          headers: {
-            "access-token": accessToken,
-            "refresh-token": refreshToken,
-          },
-        }
-      )
-      .then((res) => {
-        setRating(1);
-        setReview("");
-        router.push({
-          pathname: "/(routes)/course-details",
-          params: { item: JSON.stringify(data) },
-        });
-      })
-      .catch((error: any) => {
-        console.log(error);
       });
+      setRating(1);
+      setReview("");
+      router.push({
+        pathname: "/(routes)/course-details",
+        params: { item: JSON.stringify(data) },
+      });
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const renderStars = () => {

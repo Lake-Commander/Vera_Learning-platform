@@ -15,6 +15,7 @@ import {
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import CourseLesson from "@/components/courses/course.lesson";
+import { CURRENCY_CODE } from "@/utils/currency";
 import ReviewCard from "@/components/cards/review.card";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useUser from "@/hooks/auth/useUser";
@@ -152,7 +153,7 @@ export default function CourseDetailScreen() {
                     paddingVertical: 10,
                   }}
                 >
-                  ${courseData?.price}
+                  {CURRENCY_CODE} {courseData?.price}
                 </Text>
                 <Text
                   style={{
@@ -162,7 +163,7 @@ export default function CourseDetailScreen() {
                     textDecorationLine: "line-through",
                   }}
                 >
-                  ${courseData?.estimatedPrice}
+                  {CURRENCY_CODE} {courseData?.estimatedPrice}
                 </Text>
               </View>
               <Text style={{ fontSize: 15 }}>

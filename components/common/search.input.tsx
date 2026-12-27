@@ -10,28 +10,26 @@ import {
 import { useFonts, Nunito_700Bold } from "@expo-google-fonts/nunito";
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
+import { apiRequest } from "@/utils/api";
 import { router } from "expo-router";
 import CourseCard from "../cards/course.card";
 import { widthPercentageToDP } from "react-native-responsive-screen";
 
 export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
   const [value, setValue] = useState("");
-  const [courses, setcourses] = useState([]);
-  const [filteredCourses, setFilteredCourses] = useState([]);
+  const [courses, setcourses] = useState<CoursesType[]>([]);
+  const [filteredCourses, setFilteredCourses] = useState<CoursesType[]>([]);
 
   useEffect(() => {
-    axios
-      .get(`${SERVER_URI}/get-courses`)
-      .then((res: any) => {
-        setcourses(res.data.courses);
+    apiRequest<{ courses: CoursesType[] }>("/get-courses")
+      .then((res) => {
+        setcourses(res.courses);
         if (!homeScreen) {
-          setFilteredCourses(res.data.courses);
+          setFilteredCourses(res.courses);
         }
       })
       .catch((error) => {
-        console.log(error);
+        console.error(error);
       });
   }, []);
 
@@ -103,7 +101,7 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
             style={styles.searchIconContainer}
             onPress={() => router.push("/(tabs)/search")}
           >
-            <AntDesign name="search1" size={20} color={"#fff"} />
+            <AntDesign name="search" size={20} color={"#fff"} />
           </TouchableOpacity>
         </View>
       </View>

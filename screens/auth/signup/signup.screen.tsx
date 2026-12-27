@@ -33,8 +33,7 @@ import { commonStyles } from "@/styles/common/common.styles";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
+import { supabase } from "@/utils/supabase";
 import { Toast } from "react-native-toast-notifications";
 
 export default function SignUpScreen() {
@@ -98,34 +97,32 @@ export default function SignUpScreen() {
 
   const handleSignIn = async () => {
     setButtonSpinner(true);
-    await axios
-      .post(`${SERVER_URI}/registration`, {
-        name: userInfo.name,
-        email: userInfo.email,
+    try {
+      const email = userInfo.email.trim().toLowerCase();
+      const { data, error } = await supabase.auth.signUp({
+        email,
         password: userInfo.password,
-      })
-      .then(async (res) => {
-        await AsyncStorage.setItem(
-          "activation_token",
-          res.data.activationToken
-        );
-        Toast.show(res.data.message, {
+        options: { data: { name: userInfo.name.trim() } },
+      });
+      if (error) throw error;
+      if (data.session) {
+        router.replace("/(tabs)");
+      } else {
+        await AsyncStorage.setItem("activation_email", email);
+        Toast.show("Check your email for the Supabase verification code.", {
           type: "success",
         });
-        setUserInfo({
-          name: "",
-          email: "",
-          password: "",
-        });
-        setButtonSpinner(false);
         router.push("/(routes)/verifyAccount");
-      })
-      .catch((error) => {
-        setButtonSpinner(false);
-        Toast.show("Email already exist!", {
-          type: "danger",
-        });
+      }
+      setUserInfo({ name: "", email: "", password: "" });
+    } catch (error) {
+      console.error(error);
+      Toast.show("Unable to create account. Check your details and try again.", {
+        type: "danger",
       });
+    } finally {
+      setButtonSpinner(false);
+    }
   };
 
   return (

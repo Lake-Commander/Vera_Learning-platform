@@ -1,10 +1,11 @@
-import { SERVER_URI } from "@/utils/uri";
-import { Entypo, FontAwesome } from "@expo/vector-icons";
+import { Entypo } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useStripe } from "@stripe/stripe-react-native";
-import axios from "axios";
+import { apiRequest } from "@/utils/api";
+import { CURRENCY_CODE } from "@/utils/currency";
+import * as Linking from "expo-linking";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
 import {
   View,
@@ -19,7 +20,6 @@ export default function CartScreen() {
   const [cartItems, setCartItems] = useState<CoursesType[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
-  const { initPaymentSheet, presentPaymentSheet } = useStripe();
 
   useEffect(() => {
     const subscription = async () => {
@@ -58,72 +58,42 @@ export default function CartScreen() {
 
   const handlePayment = async () => {
     try {
-      const accessToken = await AsyncStorage.getItem("access_token");
-      const refreshToken = await AsyncStorage.getItem("refresh_token");
-      const amount = Math.round(
-        cartItems.reduce((total, item) => total + item.price, 0) * 100
-      );
-
-      const paymentIntentResponse = await axios.post(
-        `${SERVER_URI}/payment`,
-        { amount },
-        {
-          headers: {
-            "access-token": accessToken,
-            "refresh-token": refreshToken,
-          },
-        }
-      );
-
-      const { client_secret: clientSecret } = paymentIntentResponse.data;
-
-      const initSheetResponse = await initPaymentSheet({
-        merchantDisplayName: "Becodemy Private Ltd.",
-        paymentIntentClientSecret: clientSecret,
+      const callbackUrl = Linking.createURL("payment-callback", {
+        scheme: "myapp",
+      });
+      const payment = await apiRequest<{
+        authorizationUrl: string;
+        reference: string;
+      }>("/payment", {
+        method: "POST",
+        body: {
+          courseIds: cartItems.map((item) => item._id),
+          callbackUrl,
+        },
       });
 
-      if (initSheetResponse.error) {
-        console.error(initSheetResponse.error);
+      const result = await WebBrowser.openAuthSessionAsync(
+        payment.authorizationUrl,
+        callbackUrl
+      );
+      if (result.type !== "success") {
         return;
       }
 
-      const paymentResponse = await presentPaymentSheet();
-
-      if (paymentResponse.error) {
-        console.error(paymentResponse.error);
-      } else {
-        await createOrder(paymentResponse);
-      }
+      await createOrder(payment.reference);
     } catch (error) {
       console.error(error);
     }
   };
 
-  const createOrder = async (paymentResponse: any) => {
-    const accessToken = await AsyncStorage.getItem("access_token");
-    const refreshToken = await AsyncStorage.getItem("refresh_token");
-
-    await axios
-      .post(
-        `${SERVER_URI}/create-mobile-order`,
-        {
-          courseId: cartItems[0]._id,
-          payment_info: paymentResponse,
-        },
-        {
-          headers: {
-            "access-token": accessToken,
-            "refresh-token": refreshToken,
-          },
-        }
-      )
-      .then((res) => {
-        setOrderSuccess(true);
-        AsyncStorage.removeItem("cart");
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+  const createOrder = async (reference: string) => {
+    await apiRequest("/create-mobile-order", {
+      method: "POST",
+      body: { reference },
+    });
+    setOrderSuccess(true);
+    await AsyncStorage.removeItem("cart");
+    setCartItems([]);
   };
 
   return (
@@ -240,11 +210,6 @@ export default function CartScreen() {
                           marginRight: 16,
                         }}
                       >
-                        <FontAwesome
-                          name="dollar"
-                          size={14}
-                          color={"#808080"}
-                        />
                         <Text
                           style={{
                             marginLeft: 3,
@@ -252,7 +217,7 @@ export default function CartScreen() {
                             color: "#808080",
                           }}
                         >
-                          {item.price}
+                          {CURRENCY_CODE} {item.price}
                         </Text>
                       </View>
                     </View>
@@ -322,7 +287,7 @@ export default function CartScreen() {
                     fontFamily: "Nunito_700Bold",
                   }}
                 >
-                  Total Price: ${calculateTotalPrice()}
+                  Total Price: {CURRENCY_CODE} {calculateTotalPrice()}
                 </Text>
               ))}
             {cartItems?.length === 0 ||

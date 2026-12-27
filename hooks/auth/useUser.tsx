@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { apiRequest } from "@/utils/api";
+import { supabase } from "@/utils/supabase";
 
 export default function useUser() {
   const [loading, setLoading] = useState(true);
@@ -11,24 +10,20 @@ export default function useUser() {
 
   useEffect(() => {
     const subscription = async () => {
-      const accessToken = await AsyncStorage.getItem("access_token");
-      const refreshToken = await AsyncStorage.getItem("refresh_token");
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        setLoading(false);
+        return;
+      }
 
-      await axios
-        .get(`${SERVER_URI}/me`, {
-          headers: {
-            "access-token": accessToken,
-            "refresh-token": refreshToken,
-          },
-        })
-        .then((res: any) => {
-          setUser(res.data.user);
-          setLoading(false);
-        })
-        .catch((error: any) => {
-          setError(error?.message);
-          setLoading(false);
-        });
+      try {
+        const response = await apiRequest<{ user: User }>("/me");
+        setUser(response.user);
+      } catch (error) {
+        setError(error instanceof Error ? error.message : "Unable to load user.");
+      } finally {
+        setLoading(false);
+      }
     };
     subscription();
   }, [refetch]);

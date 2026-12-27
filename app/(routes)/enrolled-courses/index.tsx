@@ -1,8 +1,7 @@
 import CourseCard from "@/components/cards/course.card";
 import Loader from "@/components/loader/loader";
 import useUser from "@/hooks/auth/useUser";
-import { SERVER_URI } from "@/utils/uri";
-import axios from "axios";
+import { apiRequest } from "@/utils/api";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import { FlatList } from "react-native";
@@ -13,13 +12,14 @@ export default function index() {
   const { loading, user } = useUser();
 
   useEffect(() => {
-    axios.get(`${SERVER_URI}/get-courses`).then((res: any) => {
-      const courses: CoursesType[] = res.data.courses;
-      const data = courses.filter((i: CoursesType) =>
-        user?.courses?.some((d: any) => d._id === i._id)
-      );
-      setcourses(data);
-    });
+    apiRequest<{ courses: CoursesType[] }>("/get-courses")
+      .then((res) => {
+        const enrolled = res.courses.filter((course) =>
+          user?.courses?.some((item: any) => item._id === course._id)
+        );
+        setcourses(enrolled);
+      })
+      .catch((error) => console.error(error));
   }, [loader, user]);
 
   return (

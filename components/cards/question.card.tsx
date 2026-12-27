@@ -1,7 +1,5 @@
-import { SERVER_URI } from "@/utils/uri";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
+import { apiRequest } from "@/utils/api";
 import { useState } from "react";
 import {
   View,
@@ -30,34 +28,22 @@ export default function QuestionsCard({
   const [showReplies, setshowReplies] = useState(false);
 
   const handleReplySubmit = async () => {
-    const accessToken = await AsyncStorage.getItem("access_token");
-    const refreshToken = await AsyncStorage.getItem("refresh_token");
-
-    await axios
-      .put(
-        `${SERVER_URI}/add-answer`,
-        {
+    try {
+      await apiRequest("/add-answer", {
+        method: "PUT",
+        body: {
           answer: reply,
           courseId: courseData?._id,
           contentId: contentId,
           questionId: item?._id,
         },
-        {
-          headers: {
-            "access-token": accessToken,
-            "refresh-token": refreshToken,
-          },
-        }
-      )
-      .then((res) => {
-        console.log(res.data);
-        setReply("");
-        setOpen(!open);
-        fetchCourseContent();
-      })
-      .catch((error) => {
-        console.log(error);
       });
+      setReply("");
+      setOpen(false);
+      fetchCourseContent();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -65,11 +51,11 @@ export default function QuestionsCard({
       <View style={{ flexDirection: "row", paddingVertical: 10 }}>
         <Image
           style={{ width: 50, height: 50, borderRadius: 100 }}
-          source={{
-            uri:
-              item.user?.avatar?.url ||
-              "https://res.cloudinary.com/dshp9jnuy/image/upload/v1665822253/avatars/nrxsg8sd9iy10bbsoenn.png",
-          }}
+          source={
+            item.user?.avatar?.url
+              ? { uri: item.user.avatar.url }
+              : require("@/assets/icons/User.png")
+          }
         />
         <View style={{ marginHorizontal: 8, flex: 1 }}>
           <View style={{ flex: 1, justifyContent: "space-around" }}>
@@ -123,11 +109,11 @@ export default function QuestionsCard({
                 >
                   <Image
                     style={{ width: 50, height: 50, borderRadius: 100 }}
-                    source={{
-                      uri:
-                        reply.user?.avatar?.url ||
-                        "https://res.cloudinary.com/dshp9jnuy/image/upload/v1665822253/avatars/nrxsg8sd9iy10bbsoenn.png",
-                    }}
+                    source={
+                      reply.user?.avatar?.url
+                        ? { uri: reply.user.avatar.url }
+                        : require("@/assets/icons/User.png")
+                    }
                   />
                   <View style={{ marginHorizontal: 8, flex: 1 }}>
                     <View style={{ flex: 1, justifyContent: "space-around" }}>

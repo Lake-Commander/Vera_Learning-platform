@@ -1,6 +1,7 @@
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
+import { CURRENCY_CODE } from "@/utils/currency";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -75,7 +76,7 @@ export default function CourseCard({ item }: { item: CoursesType }) {
         >
           <View style={{ flexDirection: "row" }}>
             <Text style={{ paddingTop: 10, fontSize: 18, fontWeight: "600" }}>
-              ${item?.price}
+              {CURRENCY_CODE} {item?.price}
             </Text>
             <Text
               style={{
@@ -85,7 +86,7 @@ export default function CourseCard({ item }: { item: CoursesType }) {
                 fontWeight: "400",
               }}
             >
-              ${item?.estimatedPrice}
+              {CURRENCY_CODE} {item?.estimatedPrice}
             </Text>
           </View>
           <View

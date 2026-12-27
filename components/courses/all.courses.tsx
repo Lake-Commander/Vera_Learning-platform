@@ -16,24 +16,17 @@ import {
 } from "@expo-google-fonts/nunito";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
-import { SERVER_URI } from "@/utils/uri";
+import { apiRequest } from "@/utils/api";
 import CourseCard from "@/components/cards/course.card";
 
 export default function AllCourses() {
   const [courses, setCourses] = useState<CoursesType[]>([]);
-  const [loading, setLoading] = useState(true);
   const flatListRef = useRef(null);
 
   useEffect(() => {
-    axios
-      .get(`${SERVER_URI}/get-courses`)
-      .then((res: any) => {
-        setCourses(res.data.courses);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+    apiRequest<{ courses: CoursesType[] }>("/get-courses")
+      .then((res) => setCourses(res.courses))
+      .catch((error) => console.error(error));
   }, []);
 
   let [fontsLoaded, fontError] = useFonts({

@@ -16,6 +16,47 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
     npx expo start
    ```
 
+## API backend
+
+The Expo app is the client. The Supabase PostgreSQL API is a separate Next.js
+app in `backend/`, in this same repository.
+
+1. Install backend dependencies:
+
+   ```bash
+   npm --prefix backend install
+   ```
+
+2. Configure `backend/.env.local` using the variables in
+   `backend/.env.example` for Supabase
+   PostgreSQL/Auth and Paystack. Create the public Supabase Storage `avatars`
+   bucket and policies using the instructions in `backend/README.md`. Set the
+   Supabase project URL and public anon key from `.env.example` in the root
+   `.env` for Expo; keep database credentials on the backend only.
+3. Start the API in one terminal:
+
+   ```bash
+   npm run backend:dev
+   ```
+
+4. Start Expo in another terminal:
+
+   ```bash
+   npm start
+   ```
+
+The API health check is at `http://localhost:3001/api/v1/health`. For a phone
+on the same Wi-Fi, set `EXPO_PUBLIC_API_URL` in the project-root `.env` to
+`http://<your-computer-LAN-IP>:3001/api/v1`. Use `http://localhost:3001/api/v1`
+for a browser running on the same computer. Set `EXPO_PUBLIC_CURRENCY` in the
+same file to the currency code configured as `PAYSTACK_CURRENCY` in
+`backend/.env.local`.
+
+See [`backend/README.md`](./backend/README.md) for the Prisma schema, Supabase
+setup, study APIs, and Paystack webhook. Create Tracks, Subjects, Topics, and
+Items in PostgreSQL before content appears. Course prices are stored in the
+major units of the `PAYSTACK_CURRENCY` selected by the backend.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)

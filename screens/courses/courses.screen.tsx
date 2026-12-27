@@ -1,5 +1,4 @@
-import { SERVER_URI } from "@/utils/uri";
-import axios from "axios";
+import { apiRequest } from "@/utils/api";
 import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import {
@@ -21,27 +20,25 @@ export default function CoursesScreen() {
   const [courses, setCourses] = useState<CoursesType[]>([]);
   const [originalCourses, setOriginalCourses] = useState<CoursesType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [categories, setcategories] = useState([]);
+  const [categories, setcategories] = useState<{ title: string }[]>([]);
   const [activeCategory, setactiveCategory] = useState("All");
 
   useEffect(() => {
-    axios
-      .get(`${SERVER_URI}/get-layout/Categories`)
+    apiRequest<{ layout: { categories: { title: string }[] } }>(
+      "/get-layout/Categories"
+    )
       .then((res) => {
-        setcategories(res.data.layout.categories);
+        setcategories(res.layout.categories);
         fetchCourses();
       })
-      .catch((error) => {
-        console.log(error);
-      });
+      .catch((error) => console.error(error));
   }, []);
 
   const fetchCourses = () => {
-    axios
-      .get(`${SERVER_URI}/get-courses`)
-      .then((res: any) => {
-        setCourses(res.data.courses);
-        setOriginalCourses(res.data.courses);
+    apiRequest<{ courses: CoursesType[] }>("/get-courses")
+      .then((res) => {
+        setCourses(res.courses);
+        setOriginalCourses(res.courses);
         setLoading(false);
       })
       .catch((error) => {

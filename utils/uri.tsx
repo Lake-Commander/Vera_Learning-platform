@@ -1,2 +1,4 @@
 export const SERVER_URI =
-  process.env.SERVER_URI || "http://172.20.10.3:8000/api/v1";
+  process.env.EXPO_PUBLIC_API_URL ||
+  process.env.SERVER_URI ||
+  "http://localhost:3001/api/v1";
