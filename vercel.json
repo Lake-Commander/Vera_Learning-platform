@@ -1,6 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/blog",
+      "destination": "https://api.fanavera.com/blog"
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "https://api.fanavera.com/blog/:path*"
+    },
+    {
+      "source": "/offers",
+      "destination": "https://api.fanavera.com/offers"
+    },
+    {
+      "source": "/offers/:path*",
+      "destination": "https://api.fanavera.com/offers/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api.fanavera.com/api/:path*"
     },

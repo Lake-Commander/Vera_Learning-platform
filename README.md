@@ -70,7 +70,10 @@ project rooted at `backend/`. The frontend project serves the app at
 `EXPO_PUBLIC_API_URL=https://www.fanavera.com/api/v1`. The backend project
 serves `api.fanavera.com`; its Cloudflare `api` record must be a DNS-only CNAME
 to the target Vercel gives for that domain. Keep the apex and `www` domains
-assigned to the frontend project.
+assigned to the frontend project. The browser homepage uses
+`app/index.web.tsx` and is intentionally separate from the native app entry in
+`app/index.tsx`. The root project proxies `/blog` and `/offers` to their backend
+pages.
 
 In the output, you'll find options to open the app in a
 
