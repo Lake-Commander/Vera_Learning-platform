@@ -12,15 +12,17 @@ import {
 } from "react-native";
 
 const colors = {
-  ink: "#211538",
-  purple: "#38205F",
-  purpleLight: "#6A4A96",
-  gold: "#D6AD54",
-  goldLight: "#F2E4C2",
-  cream: "#FBF9F4",
+  ink: "#2B2042",
+  purple: "#5834B5",
+  purpleLight: "#8061D5",
+  gold: "#FFCB4D",
+  goldLight: "#FFF0B8",
+  cream: "#FFF9EF",
   paper: "#FFFFFF",
-  muted: "#777180",
-  line: "#EAE5EF",
+  muted: "#71697F",
+  line: "#E8E0F2",
+  coral: "#FF8176",
+  lavender: "#F0EAFE",
 };
 
 const learningPaths = [
@@ -33,18 +35,18 @@ const learningPaths = [
 const features = [
   {
     icon: "01",
-    title: "Learn with a clear plan",
-    detail: "Follow focused lessons and practice organized around the goals that matter to you.",
+    title: "A plan you can actually follow",
+    detail: "Vera helps turn your big goal into smaller, easier-to-tackle study steps.",
   },
   {
     icon: "02",
-    title: "Practice, then improve",
-    detail: "Use quizzes and feedback to see what is clicking and what deserves another look.",
+    title: "Practice that clicks",
+    detail: "Try a quiz, spot what you know, and give the tricky bits another go.",
   },
   {
     icon: "03",
-    title: "Keep your momentum",
-    detail: "Pick up where you left off and build a study rhythm that fits real life.",
+    title: "A cheer squad in your corner",
+    detail: "Pick up where you left off and keep building a rhythm that fits real life.",
   },
 ];
 
@@ -56,7 +58,45 @@ function BrandMark() {
       </View>
       <View>
         <Text style={styles.brandName}>FANAVERA</Text>
-        <Text style={styles.brandCaption}>PREP</Text>
+        <Text style={styles.brandCaption}>PREP WITH VERA</Text>
+      </View>
+    </View>
+  );
+}
+
+function VeraAvatar() {
+  return (
+    <View
+      accessible
+      accessibilityLabel="Vera, your friendly Fanavera study buddy"
+      style={styles.veraAvatarCanvas}
+    >
+      <View style={styles.veraHairBack} />
+      <View style={styles.veraBody}>
+        <View style={styles.veraCollar} />
+        <View style={styles.veraBadge}>
+          <Text style={styles.veraBadgeText}>V</Text>
+        </View>
+      </View>
+      <View style={styles.veraNeck} />
+      <View style={styles.veraFace}>
+        <View style={styles.veraEyes}>
+          <View style={styles.veraEye}>
+            <View style={styles.veraPupil} />
+          </View>
+          <View style={styles.veraEye}>
+            <View style={styles.veraPupil} />
+          </View>
+        </View>
+        <View style={styles.veraCheekLeft} />
+        <View style={styles.veraCheekRight} />
+        <Text style={styles.veraSmile}>⌣</Text>
+      </View>
+      <View style={styles.veraHairTop} />
+      <View style={styles.veraHairLockLeft} />
+      <View style={styles.veraHairLockRight} />
+      <View style={styles.veraHairClip}>
+        <Text style={styles.veraHairClipText}>✦</Text>
       </View>
     </View>
   );
@@ -162,14 +202,14 @@ export default function WebLandingPage() {
     <View style={styles.page}>
       <View style={styles.announcement}>
         <Text style={styles.announcementText}>
-          A more intentional way to prepare, built around your next milestone.
+          Big goals, little steps. Vera’s here to cheer you on!
         </Text>
         <TouchableOpacity
           accessibilityRole="button"
-          onPress={openSignup}
+          onPress={() => goToSection("experience")}
           style={styles.announcementLink}
         >
-          <Text style={styles.announcementLinkText}>Start learning ↗</Text>
+          <Text style={styles.announcementLinkText}>Meet your study buddy ↗</Text>
         </TouchableOpacity>
       </View>
 
@@ -369,22 +409,22 @@ export default function WebLandingPage() {
 
       <ScrollView>
         <LinearGradient
-          colors={[colors.purple, "#291746", "#211538"]}
+          colors={["#6943C8", "#5834B5", "#45278D"]}
           style={styles.hero}
         >
           <View style={[styles.heroInner, isMobile && styles.heroInnerMobile]}>
             <View style={[styles.heroCopy, isMobile && styles.heroCopyMobile]}>
               <View style={styles.eyebrow}>
                 <View style={styles.eyebrowDot} />
-                <Text style={styles.eyebrowText}>YOUR NEXT CHAPTER STARTS HERE</Text>
+                <Text style={styles.eyebrowText}>YOUR VERY OWN STUDY SIDEKICK</Text>
               </View>
               <Text style={[styles.heroTitle, isMobile && styles.heroTitleMobile]}>
-                Big goals.{ "\n" }
-                <Text style={styles.heroTitleGold}>Brighter futures.</Text>
+                Big goals?{"\n"}
+                <Text style={styles.heroTitleGold}>Vera’s got you.</Text>
               </Text>
               <Text style={styles.heroDescription}>
-                Make exam preparation feel more achievable. Find your path,
-                practice with purpose, and keep moving forward with Fanavera Prep.
+                Meet Vera: your cheerful guide to exam prep, little wins, and
+                those “wait, I actually know this!” moments.
               </Text>
               <View style={[styles.heroActions, isMobile && styles.heroActionsMobile]}>
                 <TouchableOpacity
@@ -392,47 +432,48 @@ export default function WebLandingPage() {
                   onPress={openSignup}
                   style={styles.primaryButton}
                 >
-                  <Text style={styles.primaryButtonText}>Find your learning path</Text>
-                  <Text style={styles.primaryButtonArrow}>→</Text>
+                  <Text style={styles.primaryButtonText}>Pick your prep path</Text>
+                  <Text style={styles.primaryButtonArrow}>✦</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityRole="button"
-                  onPress={openBlog}
+                  onPress={() => goToSection("experience")}
                   style={styles.secondaryButton}
                 >
-                  <Text style={styles.secondaryButtonText}>Explore our insights</Text>
+                  <Text style={styles.secondaryButtonText}>How Vera helps</Text>
                 </TouchableOpacity>
               </View>
               <View style={styles.heroNote}>
                 <View style={styles.noteRule} />
                 <Text style={styles.heroNoteText}>
-                  Flexible learning. Meaningful progress. Made for you.
+                  No pressure. Just progress, one tiny win at a time.
                 </Text>
               </View>
             </View>
 
             <View style={[styles.heroArtWrap, isMobile && styles.heroArtWrapMobile]}>
-              <View style={styles.orbitOuter} />
-              <View style={styles.orbitInner} />
-              <View style={styles.heroSeal}>
-                <Text style={styles.heroSealTop}>FANAVERA</Text>
-                <Text style={styles.heroSealLetter}>✦</Text>
-                <Text style={styles.heroSealBottom}>LEARN WITH PURPOSE</Text>
+              <View style={styles.veraHalo} />
+              <Text style={[styles.veraSparkle, styles.veraSparkleOne]}>✦</Text>
+              <Text style={[styles.veraSparkle, styles.veraSparkleTwo]}>✧</Text>
+              <View style={styles.veraSpeechBubble}>
+                <Text style={styles.veraSpeechTitle}>Hi, I’m Vera!</Text>
+                <Text style={styles.veraSpeechText}>Ready to make studying feel easier?</Text>
               </View>
+              <VeraAvatar />
               <View style={styles.floatingCard}>
                 <View style={styles.floatingCardIcon}>
-                  <Text style={styles.floatingCardIconText}>✦</Text>
+                  <Text style={styles.floatingCardIconText}>★</Text>
                 </View>
                 <View style={styles.floatingCardCopy}>
-                  <Text style={styles.floatingCardLabel}>YOUR JOURNEY</Text>
-                  <Text style={styles.floatingCardTitle}>One step at a time</Text>
+                  <Text style={styles.floatingCardLabel}>VERA’S GAME PLAN</Text>
+                  <Text style={styles.floatingCardTitle}>Tiny steps. Big wins!</Text>
                 </View>
-                <Text style={styles.floatingCardArrow}>↗</Text>
+                <Text style={styles.floatingCardArrow}>🎉</Text>
               </View>
               <View style={styles.heroArtCaption}>
-                <Text style={styles.heroArtCaptionTitle}>Learn with intention.</Text>
+                <Text style={styles.heroArtCaptionTitle}>Vera’s on your team.</Text>
                 <Text style={styles.heroArtCaptionText}>
-                  Prepare for the future you imagine.
+                  Your goals. Your pace. Your cheer squad.
                 </Text>
               </View>
             </View>
@@ -445,12 +486,12 @@ export default function WebLandingPage() {
           style={[styles.section, styles.pathsSection]}
         >
           <View style={styles.sectionHeading}>
-            <Text style={styles.sectionEyebrow}>A PATH FOR EVERY AMBITION</Text>
+            <Text style={styles.sectionEyebrow}>PICK YOUR QUEST</Text>
             <Text style={[styles.sectionTitle, isMobile && styles.sectionTitleMobile]}>
-              What are you preparing for?
+              What are we getting ready for?
             </Text>
             <Text style={styles.sectionDescription}>
-              Start with the goal in front of you. We’ll help you map the next step.
+              Choose your big goal. Vera will help you figure out the next little step.
             </Text>
           </View>
           <View style={[styles.pathsGrid, isMobile && styles.pathsGridMobile]}>
@@ -459,7 +500,14 @@ export default function WebLandingPage() {
                 accessibilityRole="button"
                 key={path.number}
                 onPress={openSignup}
-                style={[styles.pathCard, isMobile && styles.pathCardMobile]}
+                style={[
+                  styles.pathCard,
+                  path.number === "01" && styles.pathCardLavender,
+                  path.number === "02" && styles.pathCardLemon,
+                  path.number === "03" && styles.pathCardPeach,
+                  path.number === "04" && styles.pathCardMint,
+                  isMobile && styles.pathCardMobile,
+                ]}
               >
                 <View style={styles.pathCardTop}>
                   <Text style={styles.pathNumber}>{path.number}</Text>
@@ -475,15 +523,14 @@ export default function WebLandingPage() {
         <View style={[styles.spotlightWrap, isMobile && styles.spotlightWrapMobile]}>
           <View style={[styles.spotlight, isMobile && styles.spotlightMobile]}>
             <View style={styles.spotlightBadge}>
-              <Text style={styles.spotlightBadgeText}>PROMOTED LEARNING SPOTLIGHT</Text>
+              <Text style={styles.spotlightBadgeText}>VERA’S PICK OF THE WEEK</Text>
             </View>
             <View style={styles.spotlightCopy}>
               <Text style={styles.spotlightTitle}>
-                Make your next study session count.
+                Make your next study session a good one.
               </Text>
               <Text style={styles.spotlightDescription}>
-                Discover focused practice and learning resources chosen to help
-                you take the next step with confidence.
+                Find a focused practice or helpful resource for your next small win.
               </Text>
             </View>
             <TouchableOpacity
@@ -509,20 +556,20 @@ export default function WebLandingPage() {
           ]}
         >
           <View style={[styles.experienceIntro, isMobile && styles.experienceIntroMobile]}>
-            <Text style={styles.sectionEyebrow}>A BETTER WAY TO GET READY</Text>
+            <Text style={styles.sectionEyebrow}>STUDY SMARTER, NOT LONGER</Text>
             <Text style={[styles.sectionTitle, isMobile && styles.sectionTitleMobile]}>
-              Progress that feels like yours.
+              A little structure. A lot of “I’ve got this.”
             </Text>
             <Text style={styles.sectionDescription}>
-              No one-size-fits-all journeys. Fanavera brings structure and
-              encouragement to the way you prepare.
+              Vera helps make exam prep feel less like a mountain and more like
+              a bunch of doable little steps.
             </Text>
             <TouchableOpacity
               accessibilityRole="button"
               onPress={openSignup}
               style={styles.inlineLink}
             >
-              <Text style={styles.inlineLinkText}>Begin your journey</Text>
+              <Text style={styles.inlineLinkText}>See how Vera helps</Text>
               <Text style={styles.inlineLinkArrow}>→</Text>
             </TouchableOpacity>
           </View>
@@ -547,45 +594,45 @@ export default function WebLandingPage() {
               <Text style={styles.reminderOrnamentText}>✦</Text>
             </View>
             <View style={styles.reminderCopy}>
-              <Text style={styles.reminderEyebrow}>BUILT FOR REAL LIFE</Text>
+              <Text style={styles.reminderEyebrow}>VERA’S GENTLE NUDGE</Text>
               <Text style={[styles.reminderTitle, isMobile && styles.reminderTitleMobile]}>
-                A little progress,{"\n"}day by day.
+                Your next tiny win{"\n"}is waiting.
               </Text>
               <Text style={styles.reminderDescription}>
-                Learning should fit into your life, not take it over. Build
-                consistent habits with flexible practice and helpful reminders.
+                Life gets busy. Vera’s here to help you keep a friendly study
+                rhythm with flexible practice and gentle reminders.
               </Text>
             </View>
             <View style={styles.reminderPanel}>
               <Text style={styles.reminderPanelLabel}>A GENTLE NUDGE</Text>
               <View style={styles.reminderPanelDivider} />
-              <Text style={styles.reminderPanelTitle}>Your next step is waiting.</Text>
+              <Text style={styles.reminderPanelTitle}>Just one little step?</Text>
               <Text style={styles.reminderPanelText}>
-                Come back when you’re ready. Your progress will be here.
+                A quick practice today can make tomorrow feel easier.
               </Text>
               <View style={styles.reminderPanelFooter}>
                 <View style={styles.reminderPanelDot} />
-                <Text style={styles.reminderPanelFooterText}>YOUR PACE, YOUR PATH</Text>
+                <Text style={styles.reminderPanelFooterText}>VERA BELIEVES IN YOU</Text>
               </View>
             </View>
           </View>
         </View>
 
         <View style={styles.finalCta}>
-          <Text style={styles.finalCtaEyebrow}>THE FUTURE IS YOURS TO PREPARE FOR</Text>
+          <Text style={styles.finalCtaEyebrow}>READY, FUTURE LEGEND?</Text>
           <Text style={[styles.finalCtaTitle, isMobile && styles.finalCtaTitleMobile]}>
-            Ready to take the first step?
+            Let’s make your next win happen.
           </Text>
           <Text style={styles.finalCtaDescription}>
-            Start building a study journey that’s designed around you.
+            Vera’s ready when you are. Pick a path and let’s get going!
           </Text>
           <TouchableOpacity
             accessibilityRole="button"
             onPress={openSignup}
             style={styles.finalCtaButton}
           >
-            <Text style={styles.finalCtaButtonText}>Get started with Fanavera</Text>
-            <Text style={styles.finalCtaButtonArrow}>→</Text>
+            <Text style={styles.finalCtaButtonText}>Let’s do this</Text>
+            <Text style={styles.finalCtaButtonArrow}>✦</Text>
           </TouchableOpacity>
         </View>
       <View style={styles.footer}>
@@ -593,7 +640,7 @@ export default function WebLandingPage() {
           <View style={styles.footerBrandBlock}>
             <BrandMark />
             <Text style={styles.footerDescription}>
-              Learning with purpose. Preparing for what’s next.
+              Big goals, little steps, and Vera cheering you on.
             </Text>
           </View>
           <View style={styles.footerColumn}>
@@ -628,7 +675,7 @@ export default function WebLandingPage() {
           <Text style={styles.copyright}>
             © {new Date().getFullYear()} Fanavera Prep. Learn with purpose.
           </Text>
-          <Text style={styles.footerMotto}>MADE FOR YOUR NEXT CHAPTER</Text>
+          <Text style={styles.footerMotto}>YOU’VE GOT THIS ✦</Text>
         </View>
       </View>
       </ScrollView>
@@ -643,7 +690,7 @@ const styles = StyleSheet.create({
   },
   announcement: {
     alignItems: "center",
-    backgroundColor: colors.ink,
+    backgroundColor: colors.purple,
     flexDirection: "row",
     justifyContent: "center",
     minHeight: 36,
@@ -651,7 +698,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   announcementText: {
-    color: "#E9E3F0",
+    color: colors.paper,
     fontSize: 12,
     textAlign: "center",
   },
@@ -687,7 +734,8 @@ const styles = StyleSheet.create({
   },
   brandEmblem: {
     alignItems: "center",
-    borderColor: colors.gold,
+    backgroundColor: colors.purple,
+    borderColor: colors.purple,
     borderRadius: 22,
     borderWidth: 1.5,
     height: 42,
@@ -695,7 +743,7 @@ const styles = StyleSheet.create({
     width: 42,
   },
   brandEmblemText: {
-    color: colors.purple,
+    color: colors.gold,
     fontFamily: "Raleway_700Bold",
     fontSize: 21,
   },
@@ -706,7 +754,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.6,
   },
   brandCaption: {
-    color: colors.gold,
+    color: colors.purpleLight,
     fontSize: 9,
     fontWeight: "700",
     letterSpacing: 3,
@@ -753,20 +801,20 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   headerCta: {
-    backgroundColor: colors.purple,
-    borderRadius: 7,
+    backgroundColor: colors.gold,
+    borderRadius: 24,
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
   headerCtaText: {
-    color: colors.paper,
+    color: colors.ink,
     fontSize: 14,
     fontWeight: "700",
   },
   menuButton: {
     alignItems: "center",
-    borderColor: colors.line,
-    borderRadius: 8,
+    borderColor: colors.purpleLight,
+    borderRadius: 14,
     borderWidth: 1,
     height: 42,
     justifyContent: "center",
@@ -947,10 +995,11 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   hero: {
-    minHeight: 560,
+    minHeight: 610,
     overflow: "hidden",
     paddingHorizontal: 28,
-    paddingTop: 70,
+    paddingBottom: 46,
+    paddingTop: 54,
     position: "relative",
   },
   heroInner: {
@@ -959,7 +1008,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     maxWidth: 1184,
-    minHeight: 420,
+    minHeight: 480,
     width: "100%",
   },
   heroInnerMobile: {
@@ -978,37 +1027,41 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderRadius: 18,
     flexDirection: "row",
     gap: 9,
-    marginBottom: 22,
+    marginBottom: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   eyebrowDot: {
     backgroundColor: colors.gold,
-    borderRadius: 4,
+    borderRadius: 5,
     height: 7,
     width: 7,
   },
   eyebrowText: {
     color: colors.gold,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "700",
-    letterSpacing: 1.8,
+    letterSpacing: 1.1,
   },
   heroTitle: {
     color: colors.paper,
     fontFamily: "Raleway_700Bold",
-    fontSize: 58,
-    lineHeight: 68,
+    fontSize: 64,
+    lineHeight: 72,
   },
   heroTitleMobile: {
-    fontSize: 43,
-    lineHeight: 52,
+    fontSize: 45,
+    lineHeight: 53,
   },
   heroTitleGold: {
     color: colors.gold,
   },
   heroDescription: {
-    color: "#E0D9E8",
+    color: "#F4EFFC",
     fontSize: 17,
     lineHeight: 28,
     marginTop: 18,
@@ -1027,12 +1080,16 @@ const styles = StyleSheet.create({
   primaryButton: {
     alignItems: "center",
     backgroundColor: colors.gold,
-    borderRadius: 7,
+    borderRadius: 26,
     flexDirection: "row",
     gap: 12,
     justifyContent: "center",
     minHeight: 52,
     paddingHorizontal: 20,
+    shadowColor: "#2B164F",
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
   },
   primaryButtonText: {
     color: colors.ink,
@@ -1045,8 +1102,9 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     alignItems: "center",
-    borderColor: "rgba(255,255,255,0.34)",
-    borderRadius: 7,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderColor: "rgba(255,255,255,0.48)",
+    borderRadius: 26,
     borderWidth: 1,
     justifyContent: "center",
     minHeight: 52,
@@ -1074,70 +1132,243 @@ const styles = StyleSheet.create({
   },
   heroArtWrap: {
     alignItems: "center",
-    height: 410,
+    height: 430,
     justifyContent: "center",
-    marginLeft: 24,
+    marginLeft: 18,
     position: "relative",
     width: 440,
   },
   heroArtWrapMobile: {
     alignSelf: "center",
-    height: 310,
+    height: 370,
     marginLeft: 0,
     marginTop: 18,
     maxWidth: 440,
     width: "100%",
   },
-  orbitOuter: {
-    borderColor: "rgba(214,173,84,0.35)",
-    borderRadius: 210,
-    borderWidth: 1,
-    height: 350,
+  veraHalo: {
+    backgroundColor: "#FFCF66",
+    borderRadius: 170,
+    height: 320,
     position: "absolute",
-    transform: [{ rotate: "-26deg" }],
-    width: 390,
+    top: 52,
+    width: 320,
   },
-  orbitInner: {
-    borderColor: "rgba(255,255,255,0.16)",
-    borderRadius: 180,
-    borderWidth: 1,
-    height: 285,
-    position: "absolute",
-    transform: [{ rotate: "28deg" }],
-    width: 330,
-  },
-  heroSeal: {
-    alignItems: "center",
-    backgroundColor: "#2F1B50",
-    borderColor: colors.gold,
-    borderRadius: 125,
-    borderWidth: 1,
-    height: 230,
-    justifyContent: "center",
-    width: 230,
-  },
-  heroSealTop: {
-    color: "#E7D7AE",
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 3,
-  },
-  heroSealLetter: {
+  veraSparkle: {
     color: colors.gold,
-    fontSize: 72,
-    lineHeight: 92,
+    fontSize: 42,
+    position: "absolute",
+    zIndex: 1,
   },
-  heroSealBottom: {
-    color: "#E7D7AE",
-    fontSize: 8,
-    fontWeight: "700",
-    letterSpacing: 2,
+  veraSparkleOne: {
+    left: 36,
+    top: 52,
+  },
+  veraSparkleTwo: {
+    color: colors.coral,
+    fontSize: 32,
+    right: 34,
+    top: 174,
+  },
+  veraSpeechBubble: {
+    backgroundColor: colors.paper,
+    borderColor: colors.purple,
+    borderRadius: 20,
+    borderWidth: 2,
+    maxWidth: 180,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    position: "absolute",
+    right: 2,
+    shadowColor: colors.ink,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    top: 10,
+    zIndex: 2,
+  },
+  veraSpeechTitle: {
+    color: colors.purple,
+    fontFamily: "Raleway_700Bold",
+    fontSize: 15,
+  },
+  veraSpeechText: {
+    color: colors.muted,
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 4,
+  },
+  veraAvatarCanvas: {
+    height: 300,
+    position: "relative",
+    width: 280,
+    zIndex: 1,
+  },
+  veraHairBack: {
+    backgroundColor: "#33214C",
+    borderRadius: 94,
+    height: 190,
+    left: 44,
+    position: "absolute",
+    top: 39,
+    width: 190,
+  },
+  veraBody: {
+    alignItems: "center",
+    backgroundColor: "#7761D1",
+    borderColor: "#5438A8",
+    borderRadius: 86,
+    borderWidth: 3,
+    bottom: 0,
+    height: 140,
+    left: 37,
+    position: "absolute",
+    width: 206,
+  },
+  veraCollar: {
+    backgroundColor: colors.gold,
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
+    height: 27,
+    position: "absolute",
+    top: 0,
+    width: 64,
+  },
+  veraBadge: {
+    alignItems: "center",
+    backgroundColor: colors.gold,
+    borderColor: "#FFF4D5",
+    borderRadius: 18,
+    borderWidth: 2,
+    height: 36,
+    justifyContent: "center",
+    position: "absolute",
+    top: 64,
+    width: 36,
+  },
+  veraBadgeText: {
+    color: colors.purple,
+    fontFamily: "Raleway_700Bold",
+    fontSize: 17,
+  },
+  veraNeck: {
+    backgroundColor: "#E6A27D",
+    borderRadius: 18,
+    height: 42,
+    left: 110,
+    position: "absolute",
+    top: 169,
+    width: 56,
+  },
+  veraFace: {
+    backgroundColor: "#F5BC98",
+    borderRadius: 78,
+    height: 164,
+    left: 58,
+    position: "absolute",
+    top: 54,
+    width: 164,
+  },
+  veraEyes: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    left: 39,
+    position: "absolute",
+    top: 65,
+    width: 86,
+  },
+  veraEye: {
+    alignItems: "center",
+    backgroundColor: colors.paper,
+    borderRadius: 13,
+    height: 28,
+    justifyContent: "center",
+    width: 24,
+  },
+  veraPupil: {
+    backgroundColor: "#38234D",
+    borderRadius: 6,
+    height: 12,
+    width: 10,
+  },
+  veraCheekLeft: {
+    backgroundColor: "rgba(255,129,118,0.65)",
+    borderRadius: 9,
+    height: 12,
+    left: 19,
+    position: "absolute",
+    top: 103,
+    width: 20,
+  },
+  veraCheekRight: {
+    backgroundColor: "rgba(255,129,118,0.65)",
+    borderRadius: 9,
+    height: 12,
+    position: "absolute",
+    right: 19,
+    top: 103,
+    width: 20,
+  },
+  veraSmile: {
+    color: "#673C51",
+    fontSize: 27,
+    left: 70,
+    lineHeight: 30,
+    position: "absolute",
+    top: 96,
+  },
+  veraHairTop: {
+    backgroundColor: "#33214C",
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 26,
+    borderTopLeftRadius: 86,
+    borderTopRightRadius: 86,
+    height: 61,
+    left: 52,
+    position: "absolute",
+    top: 40,
+    width: 174,
+  },
+  veraHairLockLeft: {
+    backgroundColor: "#33214C",
+    borderRadius: 24,
+    height: 72,
+    left: 42,
+    position: "absolute",
+    top: 96,
+    width: 43,
+  },
+  veraHairLockRight: {
+    backgroundColor: "#33214C",
+    borderRadius: 24,
+    height: 67,
+    position: "absolute",
+    right: 34,
+    top: 102,
+    width: 43,
+  },
+  veraHairClip: {
+    alignItems: "center",
+    backgroundColor: colors.gold,
+    borderColor: colors.paper,
+    borderRadius: 13,
+    borderWidth: 2,
+    height: 27,
+    justifyContent: "center",
+    left: 190,
+    position: "absolute",
+    top: 53,
+    width: 27,
+  },
+  veraHairClipText: {
+    color: colors.purple,
+    fontSize: 15,
   },
   floatingCard: {
     alignItems: "center",
     backgroundColor: colors.paper,
-    borderColor: "#E9E0D1",
-    borderRadius: 10,
+    borderColor: colors.goldLight,
+    borderRadius: 18,
     borderWidth: 1,
     bottom: 60,
     flexDirection: "row",
@@ -1148,6 +1379,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 7 },
     shadowOpacity: 0.22,
     shadowRadius: 20,
+    zIndex: 3,
   },
   floatingCardIcon: {
     alignItems: "center",
@@ -1182,7 +1414,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   heroArtCaption: {
-    bottom: 17,
+    bottom: 8,
     position: "absolute",
     right: 0,
   },
@@ -1199,9 +1431,9 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   heroBottomLine: {
-    backgroundColor: "rgba(214,173,84,0.45)",
+    backgroundColor: colors.coral,
     bottom: 0,
-    height: 3,
+    height: 6,
     left: 0,
     position: "absolute",
     right: 0,
@@ -1222,7 +1454,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   sectionEyebrow: {
-    color: colors.gold,
+    color: colors.purpleLight,
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 2,
@@ -1257,13 +1489,29 @@ const styles = StyleSheet.create({
   },
   pathCard: {
     backgroundColor: colors.paper,
-    borderColor: colors.line,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderColor: "rgba(88,52,181,0.1)",
+    borderRadius: 20,
+    borderWidth: 2,
     flexBasis: "22%",
     flexGrow: 1,
     minHeight: 185,
     padding: 20,
+    shadowColor: colors.purple,
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+  },
+  pathCardLavender: {
+    backgroundColor: colors.lavender,
+  },
+  pathCardLemon: {
+    backgroundColor: "#FFF3C8",
+  },
+  pathCardPeach: {
+    backgroundColor: "#FFE9E3",
+  },
+  pathCardMint: {
+    backgroundColor: "#E1F6E8",
   },
   pathCardMobile: {
     flexBasis: "auto",
@@ -1307,10 +1555,10 @@ const styles = StyleSheet.create({
   },
   spotlight: {
     alignItems: "center",
-    backgroundColor: "#F1EBDD",
-    borderColor: "#E9DFC8",
-    borderRadius: 12,
-    borderWidth: 1,
+    backgroundColor: "#FFF0CE",
+    borderColor: "#FFD77E",
+    borderRadius: 22,
+    borderWidth: 2,
     flexDirection: "row",
     gap: 24,
     padding: 27,
@@ -1324,7 +1572,7 @@ const styles = StyleSheet.create({
   spotlightBadge: {
     alignSelf: "flex-start",
     backgroundColor: colors.goldLight,
-    borderRadius: 5,
+    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 7,
   },
@@ -1340,7 +1588,7 @@ const styles = StyleSheet.create({
   spotlightTitle: {
     color: colors.ink,
     fontFamily: "Raleway_700Bold",
-    fontSize: 20,
+    fontSize: 21,
   },
   spotlightDescription: {
     color: "#625A68",
@@ -1352,7 +1600,7 @@ const styles = StyleSheet.create({
   spotlightButton: {
     alignItems: "center",
     backgroundColor: colors.purple,
-    borderRadius: 7,
+    borderRadius: 22,
     flexDirection: "row",
     gap: 10,
     justifyContent: "center",
@@ -1450,7 +1698,7 @@ const styles = StyleSheet.create({
     fontSize: 19,
   },
   reminderSection: {
-    backgroundColor: "#F0EBF5",
+    backgroundColor: colors.lavender,
     paddingHorizontal: 28,
     paddingVertical: 70,
   },
@@ -1469,13 +1717,13 @@ const styles = StyleSheet.create({
   },
   reminderOrnament: {
     alignItems: "center",
-    backgroundColor: colors.purple,
-    borderColor: colors.gold,
-    borderRadius: 48,
-    borderWidth: 1,
-    height: 96,
+    backgroundColor: colors.coral,
+    borderColor: colors.paper,
+    borderRadius: 56,
+    borderWidth: 3,
+    height: 112,
     justifyContent: "center",
-    width: 96,
+    width: 112,
   },
   reminderOrnamentText: {
     color: colors.gold,
@@ -1509,9 +1757,9 @@ const styles = StyleSheet.create({
   },
   reminderPanel: {
     backgroundColor: colors.paper,
-    borderColor: "#E2D9EC",
-    borderRadius: 10,
-    borderWidth: 1,
+    borderColor: "#DAD0F0",
+    borderRadius: 20,
+    borderWidth: 2,
     maxWidth: 300,
     padding: 22,
     width: "100%",
@@ -1561,9 +1809,9 @@ const styles = StyleSheet.create({
   },
   finalCta: {
     alignItems: "center",
-    backgroundColor: colors.paper,
+    backgroundColor: colors.goldLight,
     paddingHorizontal: 24,
-    paddingVertical: 86,
+    paddingVertical: 82,
   },
   finalCtaEyebrow: {
     color: colors.gold,
@@ -1592,7 +1840,7 @@ const styles = StyleSheet.create({
   finalCtaButton: {
     alignItems: "center",
     backgroundColor: colors.purple,
-    borderRadius: 7,
+    borderRadius: 26,
     flexDirection: "row",
     gap: 13,
     justifyContent: "center",
@@ -1610,7 +1858,7 @@ const styles = StyleSheet.create({
     fontSize: 19,
   },
   footer: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.purple,
     paddingHorizontal: 28,
     paddingTop: 50,
   },
