@@ -62,11 +62,12 @@ major units of the `PAYSTACK_CURRENCY` selected by the backend.
 The Expo Web client is deployed as a static single-page app from the repository
 root (`npm run build:web`, output `dist`). The Next.js API is a separate Vercel
 project rooted at `backend/`. The frontend project serves the app at
-`fanavera.com` and rewrites `/api/*` to `https://api.fanavera.com/api/*`, so
-Expo uses `EXPO_PUBLIC_API_URL=https://fanavera.com/api/v1`. Configure the
-`api` DNS record in Cloudflare as a DNS-only CNAME to the target Vercel gives
-for `api.fanavera.com`; keep the apex and `www` domains assigned to the
-frontend project.
+`www.fanavera.com` (`fanavera.com` redirects there) and rewrites `/api/*` to
+`https://api.fanavera.com/api/*`, so Expo uses
+`EXPO_PUBLIC_API_URL=https://www.fanavera.com/api/v1`. The backend project
+serves `api.fanavera.com`; its Cloudflare `api` record must be a DNS-only CNAME
+to the target Vercel gives for that domain. Keep the apex and `www` domains
+assigned to the frontend project.
 
 In the output, you'll find options to open the app in a
 
