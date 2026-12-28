@@ -83,7 +83,9 @@ linked to this GitHub repository with `backend/` as its root, Next.js as its
 framework, and Node.js 22.x. A push to the connected `master` branch can
 trigger a Vercel production deployment. The backend build runs
 `prisma generate` before `next build`; the generated client is intentionally
-gitignored and should not be committed.
+gitignored and should not be committed. `backend/vercel.json` keeps the
+frontend's repository-root API proxy rules from being applied to the backend
+project itself.
 
 Vercel Production environment variables are not stored in the repository. Add
 them from `backend/` with `npx vercel env add <NAME> production`; enter values
