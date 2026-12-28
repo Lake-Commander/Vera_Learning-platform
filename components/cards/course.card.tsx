@@ -2,10 +2,7 @@ import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
 import { CURRENCY_CODE } from "@/utils/currency";
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from "react-native-responsive-screen";
+import { widthPercentageToDP as wp } from "react-native-responsive-screen";
 
 export default function CourseCard({ item }: { item: CoursesType }) {
   return (
@@ -27,7 +24,11 @@ export default function CourseCard({ item }: { item: CoursesType }) {
             alignSelf: "center",
             objectFit: "cover",
           }}
-          source={{ uri: item.thumbnail.url }}
+          source={
+            item.thumbnail?.url
+              ? { uri: item.thumbnail.url }
+              : require("@/assets/empty_cart.png")
+          }
         />
         <View style={{ width: wp(85) }}>
           <Text
@@ -62,9 +63,9 @@ export default function CourseCard({ item }: { item: CoursesType }) {
             }}
           >
             <FontAwesome name="star" size={14} color={"#ffb800"} />
-            <Text style={[styles.ratingText]}>{item?.ratings}</Text>
+            <Text style={[styles.ratingText]}>{item?.ratings ?? "—"}</Text>
           </View>
-          <Text>{item.purchased} Students</Text>
+          <Text>{item.purchased ?? 0} Students</Text>
         </View>
         <View
           style={{
@@ -78,16 +79,18 @@ export default function CourseCard({ item }: { item: CoursesType }) {
             <Text style={{ paddingTop: 10, fontSize: 18, fontWeight: "600" }}>
               {CURRENCY_CODE} {item?.price}
             </Text>
-            <Text
-              style={{
-                paddingLeft: 5,
-                textDecorationLine: "line-through",
-                fontSize: 16,
-                fontWeight: "400",
-              }}
-            >
-              {CURRENCY_CODE} {item?.estimatedPrice}
-            </Text>
+            {item.estimatedPrice && item.estimatedPrice > item.price ? (
+              <Text
+                style={{
+                  paddingLeft: 5,
+                  textDecorationLine: "line-through",
+                  fontSize: 16,
+                  fontWeight: "400",
+                }}
+              >
+                {CURRENCY_CODE} {item.estimatedPrice}
+              </Text>
+            ) : null}
           </View>
           <View
             style={{
@@ -97,7 +100,7 @@ export default function CourseCard({ item }: { item: CoursesType }) {
           >
             <Ionicons name="list-outline" size={20} color={"#8A8A8A"} />
             <Text style={{ marginLeft: 5 }}>
-              {item.courseData.length} Lectures
+              {item.courseData?.length ?? 0} Lectures
             </Text>
           </View>
         </View>

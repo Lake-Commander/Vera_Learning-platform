@@ -1,142 +1,180 @@
 import { apiRequest } from "@/utils/api";
-import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 import {
-  useFonts,
-  Raleway_700Bold,
-  Raleway_600SemiBold,
-} from "@expo-google-fonts/raleway";
-import {
-  Nunito_400Regular,
-  Nunito_700Bold,
-  Nunito_500Medium,
-  Nunito_600SemiBold,
-} from "@expo-google-fonts/nunito";
-import Loader from "@/components/loader/loader";
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import CourseCard from "@/components/cards/course.card";
 
+type CourseCategoryResponse = {
+  layout: { categories: { title: string }[] };
+};
+
 export default function CoursesScreen() {
   const [courses, setCourses] = useState<CoursesType[]>([]);
-  const [originalCourses, setOriginalCourses] = useState<CoursesType[]>([]);
+  const [categories, setCategories] = useState<{ title: string }[]>([]);
+  const [activeCategory, setActiveCategory] = useState("All");
   const [loading, setLoading] = useState(true);
-  const [categories, setcategories] = useState<{ title: string }[]>([]);
-  const [activeCategory, setactiveCategory] = useState("All");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  useEffect(() => {
-    apiRequest<{ layout: { categories: { title: string }[] } }>(
-      "/get-layout/Categories"
-    )
-      .then((res) => {
-        setcategories(res.layout.categories);
-        fetchCourses();
-      })
-      .catch((error) => console.error(error));
+  const loadCatalog = useCallback(async () => {
+    setLoading(true);
+    setErrorMessage("");
+    try {
+      const [categoryResponse, courseResponse] = await Promise.all([
+        apiRequest<CourseCategoryResponse>("/get-layout/Categories"),
+        apiRequest<{ courses: CoursesType[] }>("/get-courses"),
+      ]);
+      setCategories(categoryResponse.layout.categories);
+      setCourses(courseResponse.courses);
+    } catch (error) {
+      console.error("Unable to load course catalog:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to load courses."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const fetchCourses = () => {
-    apiRequest<{ courses: CoursesType[] }>("/get-courses")
-      .then((res) => {
-        setCourses(res.courses);
-        setOriginalCourses(res.courses);
-        setLoading(false);
-      })
-      .catch((error) => {
-        setLoading(false);
-        console.log(error);
-      });
-  };
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
 
-  let [fontsLoaded, fontError] = useFonts({
-    Raleway_700Bold,
-    Nunito_400Regular,
-    Nunito_700Bold,
-    Nunito_500Medium,
-    Nunito_600SemiBold,
-    Raleway_600SemiBold,
-  });
-
-  if (!fontsLoaded && !fontError) {
-    return null;
-  }
-
-  const handleCategories = (e: string) => {
-    setactiveCategory(e);
-    if (e === "All") {
-      setCourses(originalCourses);
-    } else {
-      const filterCourses = originalCourses.filter(
-        (i: CoursesType) => i.categories === e
-      );
-      setCourses(filterCourses);
-    }
-  };
+  const visibleCourses =
+    activeCategory === "All"
+      ? courses
+      : courses.filter((course) =>
+          course.categories
+            .split(",")
+            .some((category) => category.trim() === activeCategory)
+        );
 
   return (
-    <>
-      {loading ? (
-        <Loader />
-      ) : (
-        <LinearGradient
-          colors={["#E5ECF9", "#F6F7F9"]}
-          style={{ flex: 1, paddingTop: 65 }}
-        >
-          <View style={{ padding: 10 }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <TouchableOpacity
-                style={{
-                  padding: 10,
-                  backgroundColor:
-                    activeCategory === "All" ? "#2467EC" : "#000",
-                  borderRadius: 20,
-                  paddingHorizontal: 20,
-                  marginRight: 5,
-                }}
-                onPress={() => handleCategories("All")}
-              >
-                <Text
-                  style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}
-                >
-                  All
-                </Text>
-              </TouchableOpacity>
-              {categories?.map((i: any, index: number) => (
-                <TouchableOpacity
-                  style={{
-                    padding: 10,
-                    backgroundColor:
-                      activeCategory === i?.title ? "#2467EC" : "#000",
-                    borderRadius: 50,
-                    paddingHorizontal: 20,
-                    marginHorizontal: 15,
-                  }}
-                  onPress={() => handleCategories(i?.title)}
-                >
-                  <Text
-                    style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}
-                  >
-                    {i?.title}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-          <View>
-            <ScrollView style={{ marginHorizontal: 15, gap: 12 }}>
-              {courses?.map((item: CoursesType, index: number) => (
-                <CourseCard item={item} key={index} />
-              ))}
-            </ScrollView>
-            {courses?.length === 0 && (
+    <LinearGradient colors={["#E5ECF9", "#F6F7F9"]} style={styles.container}>
+      <View style={styles.categoryWrapper}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {["All", ...categories.map(({ title }) => title)].map((category) => (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeCategory === category }}
+              key={category}
+              onPress={() => setActiveCategory(category)}
+              style={[
+                styles.categoryButton,
+                activeCategory === category && styles.activeCategoryButton,
+              ]}
+            >
               <Text
-                style={{ textAlign: "center", paddingTop: 50, fontSize: 18 }}
+                style={[
+                  styles.categoryText,
+                  activeCategory === category && styles.activeCategoryText,
+                ]}
               >
-                No data available!
+                {category}
               </Text>
-            )}
-          </View>
-        </LinearGradient>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+      {loading ? (
+        <ActivityIndicator color="#2467EC" size="large" style={styles.loader} />
+      ) : (
+        <ScrollView contentContainerStyle={styles.courseList}>
+          {errorMessage ? (
+            <View style={styles.errorBox}>
+              <Text accessibilityRole="alert" style={styles.errorText}>
+                {errorMessage}
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => void loadCatalog()}
+                style={styles.retryButton}
+              >
+                <Text style={styles.retryText}>Try again</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          {visibleCourses.map((course) => (
+            <CourseCard item={course} key={String(course._id)} />
+          ))}
+          {!errorMessage && visibleCourses.length === 0 ? (
+            <Text style={styles.emptyText}>
+              {courses.length === 0
+                ? "No courses have been published yet."
+                : "No courses match this category."}
+            </Text>
+          ) : null}
+        </ScrollView>
       )}
-    </>
+    </LinearGradient>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  categoryWrapper: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  categoryButton: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    marginRight: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  activeCategoryButton: {
+    backgroundColor: "#2467EC",
+  },
+  categoryText: {
+    color: "#17191D",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  activeCategoryText: {
+    color: "#FFFFFF",
+  },
+  loader: {
+    marginTop: 40,
+  },
+  courseList: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  errorBox: {
+    alignItems: "center",
+    backgroundColor: "#FFF0EF",
+    borderRadius: 10,
+    marginBottom: 16,
+    padding: 14,
+  },
+  errorText: {
+    color: "#B42318",
+    textAlign: "center",
+  },
+  retryButton: {
+    backgroundColor: "#2467EC",
+    borderRadius: 8,
+    marginTop: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  retryText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+  emptyText: {
+    color: "#575757",
+    fontSize: 16,
+    paddingTop: 48,
+    textAlign: "center",
+  },
+});

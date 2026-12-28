@@ -33,6 +33,9 @@ app in `backend/`, in this same repository.
    bucket and policies using the instructions in `backend/README.md`. Set the
    Supabase project URL and public anon key from `.env.example` in the root
    `.env` for Expo; keep database credentials on the backend only.
+   For password recovery, add `myapp://reset-password` and
+   `https://www.fanavera.com/reset-password` to Supabase Auth's allowed redirect
+   URLs; allow the Expo development callback URL when testing locally.
 3. Start the API in one terminal:
 
    ```bash

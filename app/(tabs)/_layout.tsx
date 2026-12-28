@@ -1,9 +1,13 @@
 import useUser from "@/hooks/auth/useUser";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Image } from "react-native";
+import Loader from "@/components/loader/loader";
 
 export default function TabsLayout() {
-  const { user } = useUser();
+  const { authLoading, session } = useUser();
+  if (authLoading) return <Loader />;
+  if (!session) return <Redirect href="/(routes)/onboarding" />;
+
   return (
     <Tabs
       screenOptions={({ route }) => {

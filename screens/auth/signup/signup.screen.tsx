@@ -1,284 +1,184 @@
+import { LinearGradient } from "expo-linear-gradient";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  ScrollView,
+  ActivityIndicator,
   Image,
+  ScrollView,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
+  View,
 } from "react-native";
-import {
-  AntDesign,
-  Entypo,
-  FontAwesome,
-  Fontisto,
-  Ionicons,
-  SimpleLineIcons,
-} from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import {
-  useFonts,
-  Raleway_700Bold,
-  Raleway_600SemiBold,
-} from "@expo-google-fonts/raleway";
+import { useFonts, Raleway_600SemiBold, Raleway_700Bold } from "@expo-google-fonts/raleway";
 import {
   Nunito_400Regular,
-  Nunito_500Medium,
-  Nunito_700Bold,
   Nunito_600SemiBold,
+  Nunito_700Bold,
 } from "@expo-google-fonts/nunito";
-import { useState } from "react";
-import { commonStyles } from "@/styles/common/common.styles";
-import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
 import { supabase } from "@/utils/supabase";
 import { Toast } from "react-native-toast-notifications";
+import useUser from "@/hooks/auth/useUser";
 
 export default function SignUpScreen() {
-  const [isPasswordVisible, setPasswordVisible] = useState(false);
-  const [buttonSpinner, setButtonSpinner] = useState(false);
-  const [userInfo, setUserInfo] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
-  const [required, setRequired] = useState("");
-  const [error, setError] = useState({
-    password: "",
-  });
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const { refreshUser } = useUser();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
 
-  let [fontsLoaded, fontError] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Raleway_600SemiBold,
     Raleway_700Bold,
     Nunito_400Regular,
-    Nunito_500Medium,
-    Nunito_700Bold,
     Nunito_600SemiBold,
+    Nunito_700Bold,
   });
 
-  if (!fontsLoaded && !fontError) {
-    return null;
-  }
+  if (!fontsLoaded && !fontError) return null;
 
-  const handlePasswordValidation = (value: string) => {
-    const password = value;
-    const passwordSpecialCharacter = /(?=.*[!@#$&*])/;
-    const passwordOneNumber = /(?=.*[0-9])/;
-    const passwordSixValue = /(?=.{6,})/;
-
-    if (!passwordSpecialCharacter.test(password)) {
-      setError({
-        ...error,
-        password: "Write at least one special character",
-      });
-      setUserInfo({ ...userInfo, password: "" });
-    } else if (!passwordOneNumber.test(password)) {
-      setError({
-        ...error,
-        password: "Write at least one number",
-      });
-      setUserInfo({ ...userInfo, password: "" });
-    } else if (!passwordSixValue.test(password)) {
-      setError({
-        ...error,
-        password: "Write at least 6 characters",
-      });
-      setUserInfo({ ...userInfo, password: "" });
-    } else {
-      setError({
-        ...error,
-        password: "",
-      });
-      setUserInfo({ ...userInfo, password: value });
+  const handleSignUp = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!name.trim() || !normalizedEmail || !password) {
+      setAuthError("Enter your name, email, and password.");
+      return;
     }
-  };
 
-  const handleSignIn = async () => {
-    setButtonSpinner(true);
+    setSubmitting(true);
+    setAuthError("");
     try {
-      const email = userInfo.email.trim().toLowerCase();
       const { data, error } = await supabase.auth.signUp({
-        email,
-        password: userInfo.password,
-        options: { data: { name: userInfo.name.trim() } },
+        email: normalizedEmail,
+        password,
+        options: { data: { name: name.trim() } },
       });
       if (error) throw error;
+
       if (data.session) {
-        router.replace("/(tabs)");
+        refreshUser();
+        router.replace(returnTo === "cart" ? "/(routes)/cart" : "/(tabs)");
       } else {
-        await AsyncStorage.setItem("activation_email", email);
-        Toast.show("Check your email for the Supabase verification code.", {
+        await AsyncStorage.setItem("activation_email", normalizedEmail);
+        if (returnTo === "cart") {
+          await AsyncStorage.setItem("activation_return_to", "cart");
+        }
+        Toast.show("Check your email for the verification code.", {
           type: "success",
         });
-        router.push("/(routes)/verifyAccount");
+        router.replace({
+          pathname: "/(routes)/verifyAccount",
+          params: returnTo ? { returnTo } : undefined,
+        });
       }
-      setUserInfo({ name: "", email: "", password: "" });
     } catch (error) {
-      console.error(error);
-      Toast.show("Unable to create account. Check your details and try again.", {
-        type: "danger",
-      });
+      console.error("Sign-up failed:", error);
+      const message =
+        error instanceof Error ? error.message : "Unable to create your account.";
+      setAuthError(message);
+      Toast.show(message, { type: "danger" });
     } finally {
-      setButtonSpinner(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <LinearGradient
-      colors={["#E5ECF9", "#F6F7F9"]}
-      style={{ flex: 1, paddingTop: 20 }}
-    >
-      <ScrollView>
+    <LinearGradient colors={["#E5ECF9", "#F6F7F9"]} style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <Image
-          style={styles.signInImage}
+          style={styles.image}
           source={require("@/assets/sign-in/signup.png")}
         />
-        <Text style={[styles.welcomeText, { fontFamily: "Raleway_700Bold" }]}>
-          Let's get started!
+        <Text style={styles.title}>Create your account</Text>
+        <Text style={styles.description}>
+          Save your progress and continue learning anywhere.
         </Text>
-        <Text style={styles.learningText}>
-          Create an account to Becodemy to get all features
-        </Text>
-        <View style={styles.inputContainer}>
-          <View>
-            <TextInput
-              style={[styles.input, { paddingLeft: 40, marginBottom: -12 }]}
-              keyboardType="default"
-              value={userInfo.name}
-              placeholder="shahriar sajeeb"
-              onChangeText={(value) =>
-                setUserInfo({ ...userInfo, name: value })
-              }
-            />
-            <AntDesign
-              style={{ position: "absolute", left: 26, top: 14 }}
-              name="user"
-              size={20}
-              color={"#A1A1A1"}
-            />
-          </View>
-          <View>
-            <TextInput
-              style={[styles.input, { paddingLeft: 40 }]}
-              keyboardType="email-address"
-              value={userInfo.email}
-              placeholder="support@becodemy.com"
-              onChangeText={(value) =>
-                setUserInfo({ ...userInfo, email: value })
-              }
-            />
-            <Fontisto
-              style={{ position: "absolute", left: 26, top: 17.8 }}
-              name="email"
-              size={20}
-              color={"#A1A1A1"}
-            />
-            {required && (
-              <View style={commonStyles.errorContainer}>
-                <Entypo name="cross" size={18} color={"red"} />
-              </View>
-            )}
-            <View style={{ marginTop: 15 }}>
-              <TextInput
-                style={commonStyles.input}
-                keyboardType="default"
-                secureTextEntry={!isPasswordVisible}
-                defaultValue=""
-                placeholder="********"
-                onChangeText={handlePasswordValidation}
-              />
-              <TouchableOpacity
-                style={styles.visibleIcon}
-                onPress={() => setPasswordVisible(!isPasswordVisible)}
-              >
-                {isPasswordVisible ? (
-                  <Ionicons
-                    name="eye-off-outline"
-                    size={23}
-                    color={"#747474"}
-                  />
-                ) : (
-                  <Ionicons name="eye-outline" size={23} color={"#747474"} />
-                )}
-              </TouchableOpacity>
-              <SimpleLineIcons
-                style={styles.icon2}
-                name="lock"
-                size={20}
-                color={"#A1A1A1"}
-              />
-            </View>
-            {error.password && (
-              <View style={[commonStyles.errorContainer, { top: 145 }]}>
-                <Entypo name="cross" size={18} color={"red"} />
-                <Text style={{ color: "red", fontSize: 11, marginTop: -1 }}>
-                  {error.password}
-                </Text>
-              </View>
-            )}
 
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            autoComplete="name"
+            autoCapitalize="words"
+            placeholder="Full name"
+            textContentType="name"
+            value={name}
+            onChangeText={setName}
+          />
+          <TextInput
+            style={styles.input}
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect={false}
+            keyboardType="email-address"
+            placeholder="Email address"
+            textContentType="emailAddress"
+            value={email}
+            onChangeText={setEmail}
+          />
+          <View style={styles.passwordRow}>
+            <TextInput
+              style={styles.passwordInput}
+              autoCapitalize="none"
+              autoComplete="new-password"
+              placeholder="Password"
+              secureTextEntry={!passwordVisible}
+              textContentType="newPassword"
+              value={password}
+              onChangeText={setPassword}
+            />
             <TouchableOpacity
-              style={{
-                padding: 16,
-                borderRadius: 8,
-                marginHorizontal: 16,
-                backgroundColor: "#2467EC",
-                marginTop: 15,
-              }}
-              onPress={handleSignIn}
+              accessibilityRole="button"
+              accessibilityLabel={
+                passwordVisible ? "Hide password" : "Show password"
+              }
+              onPress={() => setPasswordVisible((visible) => !visible)}
+              style={styles.passwordToggle}
             >
-              {buttonSpinner ? (
-                <ActivityIndicator size="small" color={"white"} />
-              ) : (
-                <Text
-                  style={{
-                    color: "white",
-                    textAlign: "center",
-                    fontSize: 16,
-                    fontFamily: "Raleway_700Bold",
-                  }}
-                >
-                  Sign Up
-                </Text>
-              )}
-            </TouchableOpacity>
-
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                marginTop: 20,
-                gap: 10,
-              }}
-            >
-              <TouchableOpacity>
-                <FontAwesome name="google" size={30} />
-              </TouchableOpacity>
-              <TouchableOpacity>
-                <FontAwesome name="github" size={30} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.signupRedirect}>
-              <Text style={{ fontSize: 18, fontFamily: "Raleway_600SemiBold" }}>
-                Already have an account?
+              <Text style={styles.link}>
+                {passwordVisible ? "Hide" : "Show"}
               </Text>
-              <TouchableOpacity onPress={() => router.push("/(routes)/login")}>
-                <Text
-                  style={{
-                    fontSize: 18,
-                    fontFamily: "Raleway_600SemiBold",
-                    color: "#2467EC",
-                    marginLeft: 5,
-                  }}
-                >
-                  Sign In
-                </Text>
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
+          </View>
+
+          {authError ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {authError}
+            </Text>
+          ) : null}
+
+          <TouchableOpacity
+            accessibilityRole="button"
+            disabled={submitting}
+            onPress={() => void handleSignUp()}
+            style={[styles.submitButton, submitting && styles.disabledButton]}
+          >
+            {submitting ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.submitButtonText}>Create account</Text>
+            )}
+          </TouchableOpacity>
+
+          <View style={styles.loginRow}>
+            <Text style={styles.loginText}>Already have an account?</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() =>
+                router.replace({
+                  pathname: "/(routes)/login",
+                  params: returnTo ? { returnTo } : undefined,
+                })
+              }
+            >
+              <Text style={styles.link}>Sign in</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
@@ -287,58 +187,101 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  signInImage: {
-    width: "60%",
-    height: 250,
+  container: {
+    flex: 1,
+  },
+  content: {
+    flexGrow: 1,
+    justifyContent: "center",
+    padding: 24,
+  },
+  image: {
     alignSelf: "center",
-    marginTop: 50,
+    height: 190,
+    marginBottom: 20,
+    resizeMode: "contain",
+    width: "70%",
   },
-  welcomeText: {
+  title: {
+    color: "#17191D",
+    fontFamily: "Raleway_700Bold",
+    fontSize: 26,
     textAlign: "center",
-    fontSize: 24,
   },
-  learningText: {
-    textAlign: "center",
+  description: {
     color: "#575757",
-    fontSize: 15,
-    marginTop: 5,
+    fontFamily: "Nunito_400Regular",
+    fontSize: 16,
+    marginTop: 6,
+    textAlign: "center",
   },
-  inputContainer: {
-    marginHorizontal: 16,
-    marginTop: 30,
-    rowGap: 30,
+  form: {
+    marginTop: 28,
   },
   input: {
-    height: 55,
-    marginHorizontal: 16,
-    borderRadius: 8,
-    paddingLeft: 35,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    color: "#17191D",
+    fontFamily: "Nunito_400Regular",
     fontSize: 16,
-    backgroundColor: "white",
-    color: "#A1A1A1",
+    height: 54,
+    marginBottom: 14,
+    paddingHorizontal: 16,
   },
-  visibleIcon: {
-    position: "absolute",
-    right: 30,
-    top: 15,
-  },
-  icon2: {
-    position: "absolute",
-    left: 23,
-    top: 17.8,
-    marginTop: -2,
-  },
-  forgotSection: {
-    marginHorizontal: 16,
-    textAlign: "right",
-    fontSize: 16,
-    marginTop: 10,
-  },
-  signupRedirect: {
+  passwordRow: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
     flexDirection: "row",
-    marginHorizontal: 16,
+    height: 54,
+    paddingRight: 14,
+  },
+  passwordInput: {
+    color: "#17191D",
+    flex: 1,
+    fontFamily: "Nunito_400Regular",
+    fontSize: 16,
+    height: "100%",
+    paddingHorizontal: 16,
+  },
+  passwordToggle: {
+    padding: 8,
+  },
+  link: {
+    color: "#2467EC",
+    fontFamily: "Nunito_700Bold",
+  },
+  error: {
+    color: "#B42318",
+    fontFamily: "Nunito_600SemiBold",
+    marginTop: 10,
+    textAlign: "center",
+  },
+  submitButton: {
+    alignItems: "center",
+    backgroundColor: "#2467EC",
+    borderRadius: 10,
     justifyContent: "center",
-    marginBottom: 20,
-    marginTop: 20,
+    marginTop: 18,
+    minHeight: 52,
+  },
+  disabledButton: {
+    opacity: 0.7,
+  },
+  submitButtonText: {
+    color: "#FFFFFF",
+    fontFamily: "Raleway_700Bold",
+    fontSize: 16,
+  },
+  loginRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    marginTop: 24,
+  },
+  loginText: {
+    color: "#575757",
+    fontFamily: "Nunito_400Regular",
   },
 });

@@ -34,42 +34,49 @@ export default function CourseAccessScreen() {
   const [rating, setRating] = useState(1);
   const [review, setReview] = useState("");
   const [reviewAvailabe, setreviewAvailabe] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [courseReviews, setCourseReviews] = useState<ReviewType[]>(
+    data?.reviews ?? []
+  );
 
   useEffect(() => {
-    const subscription = async () => {
-      await fetchCourseContent();
-      const isReviewAvailble = data?.reviews?.find(
-        (i: any) => i.user._id === user?._id
-      );
-      if (isReviewAvailble) {
-        setreviewAvailabe(true);
-      }
-    };
-    subscription();
+    void fetchCourseContent();
   }, []);
 
+  useEffect(() => {
+    setreviewAvailabe(
+      Boolean(courseReviews.some((item) => item.user._id === user?._id))
+    );
+  }, [courseReviews, user?._id]);
+
   const fetchCourseContent = async () => {
+    setisLoading(true);
+    setErrorMessage("");
     try {
       const response = await apiRequest<{ content: CourseDataType[] }>(
         `/get-course-content/${encodeURIComponent(data._id)}`
       );
-      setcourseContentData(response.content);
+      setcourseContentData(response.content ?? []);
     } catch (error) {
       console.error(error);
-      router.push("/(routes)/course-details");
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to load this course."
+      );
     } finally {
       setisLoading(false);
     }
   };
 
   const handleQuestionSubmit = async () => {
+    const activeContent = courseContentData[activeVideo];
+    if (!quesion.trim() || !activeContent) return;
     try {
       await apiRequest("/add-question", {
         method: "PUT",
         body: {
-          question: quesion,
+          question: quesion.trim(),
           courseId: data?._id,
-          contentId: courseContentData[activeVideo]._id,
+          contentId: activeContent._id,
         },
       });
       setQuesion("");
@@ -79,26 +86,36 @@ export default function CourseAccessScreen() {
       await fetchCourseContent();
     } catch (error) {
       console.error(error);
+      Toast.show(
+        error instanceof Error ? error.message : "Unable to submit your question.",
+        { type: "danger" }
+      );
     }
   };
 
   const handleReviewSubmit = async () => {
     try {
-      await apiRequest(`/add-review/${encodeURIComponent(data._id)}`, {
+      const response = await apiRequest<{ review: ReviewType }>(
+        `/add-review/${encodeURIComponent(data._id)}`,
+        {
         method: "PUT",
         body: {
           review,
           rating,
         },
-      });
+        }
+      );
+      setCourseReviews((current) => [response.review, ...current]);
+      setreviewAvailabe(true);
       setRating(1);
       setReview("");
-      router.push({
-        pathname: "/(routes)/course-details",
-        params: { item: JSON.stringify(data) },
-      });
+      Toast.show("Your review was submitted.", { type: "success" });
     } catch (error) {
       console.error(error);
+      Toast.show(
+        error instanceof Error ? error.message : "Unable to submit your review.",
+        { type: "danger" }
+      );
     }
   };
 
@@ -123,6 +140,24 @@ export default function CourseAccessScreen() {
     <>
       {isLoading ? (
         <Loader />
+      ) : errorMessage ? (
+        <View style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+          <Text style={{ color: "#B42318", textAlign: "center" }}>
+            {errorMessage}
+          </Text>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => void fetchCourseContent()}
+          >
+            <Text style={{ color: "#FFFFFF", fontSize: 16 }}>Try again</Text>
+          </TouchableOpacity>
+        </View>
+      ) : courseContentData.length === 0 ? (
+        <View style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+          <Text style={{ color: "#575757", textAlign: "center" }}>
+            There are no lessons available in this course yet.
+          </Text>
+        </View>
       ) : (
         <ScrollView stickyHeaderIndices={[0]} style={{ flex: 1, padding: 10 }}>
           <View
@@ -151,7 +186,12 @@ export default function CourseAccessScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.button}
-              onPress={() => setActiveVideo(activeVideo + 1)}
+              disabled={activeVideo === courseContentData.length - 1}
+              onPress={() =>
+                setActiveVideo((current) =>
+                  Math.min(current + 1, courseContentData.length - 1)
+                )
+              }
             >
               <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}>
                 Next
@@ -298,7 +338,7 @@ export default function CourseAccessScreen() {
                 >
                   <TouchableOpacity
                     style={[styles.button]}
-                    disabled={quesion === ""}
+                    disabled={!quesion.trim()}
                     onPress={() => handleQuestionSubmit()}
                   >
                     <Text
@@ -380,7 +420,7 @@ export default function CourseAccessScreen() {
                 </View>
               )}
               <View style={{ rowGap: 25 }}>
-                {data?.reviews?.map((item: ReviewType, index: number) => (
+                {courseReviews.map((item, index) => (
                   <ReviewCard item={item} key={index} />
                 ))}
               </View>

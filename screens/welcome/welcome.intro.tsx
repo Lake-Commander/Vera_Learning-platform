@@ -70,10 +70,10 @@ export default function WelcomeIntroScreen() {
       renderItem={renderItem}
       data={onboardingSwiperData}
       onDone={() => {
-        router.push("/login");
+        router.replace("/(routes)/login");
       }}
       onSkip={() => {
-        router.push("/login");
+        router.replace("/(routes)/login");
       }}
       renderNextButton={() => (
         <View style={styles.welcomeButtonStyle}>

@@ -3,13 +3,13 @@ import { Redirect } from "expo-router";
 import Loader from "@/components/loader/loader";
 
 export default function TabsIndex() {
-  const { loading, user } = useUser();
+  const { authLoading, session } = useUser();
   return (
     <>
-      {loading ? (
+      {authLoading ? (
         <Loader />
       ) : (
-        <Redirect href={!user ? "/(routes)/onboarding" : "/(tabs)"} />
+        <Redirect href={session ? "/(tabs)" : "/(routes)/onboarding"} />
       )}
     </>
   );

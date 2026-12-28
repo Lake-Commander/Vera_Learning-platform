@@ -11,6 +11,8 @@ import {
   StyleSheet,
 } from "react-native";
 import { widthPercentageToDP } from "react-native-responsive-screen";
+import { Toast } from "react-native-toast-notifications";
+import { ActivityIndicator } from "react-native";
 
 export default function QuestionsCard({
   item,
@@ -26,13 +28,16 @@ export default function QuestionsCard({
   const [open, setOpen] = useState(false);
   const [reply, setReply] = useState("");
   const [showReplies, setshowReplies] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleReplySubmit = async () => {
+    if (!reply.trim() || submitting) return;
+    setSubmitting(true);
     try {
       await apiRequest("/add-answer", {
         method: "PUT",
         body: {
-          answer: reply,
+          answer: reply.trim(),
           courseId: courseData?._id,
           contentId: contentId,
           questionId: item?._id,
@@ -40,9 +45,16 @@ export default function QuestionsCard({
       });
       setReply("");
       setOpen(false);
-      fetchCourseContent();
+      await fetchCourseContent();
+      Toast.show("Your reply was added.", { type: "success" });
     } catch (error) {
       console.error(error);
+      Toast.show(
+        error instanceof Error ? error.message : "Unable to add your reply.",
+        { type: "danger" }
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -191,12 +203,16 @@ export default function QuestionsCard({
           <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
             <TouchableOpacity
               style={[styles.button]}
-              disabled={reply === ""}
-              onPress={() => handleReplySubmit()}
+              disabled={!reply.trim() || submitting}
+              onPress={() => void handleReplySubmit()}
             >
-              <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}>
-                Submit
-              </Text>
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={{ color: "#fff", fontSize: 18, fontWeight: "600" }}>
+                  Submit
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>

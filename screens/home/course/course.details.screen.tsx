@@ -20,6 +20,8 @@ import ReviewCard from "@/components/cards/review.card";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useUser from "@/hooks/auth/useUser";
 import Loader from "@/components/loader/loader";
+import { readCartItems } from "@/utils/cart";
+import { Toast } from "react-native-toast-notifications";
 
 export default function CourseDetailScreen() {
   const [activeButton, setActiveButton] = useState("About");
@@ -36,16 +38,23 @@ export default function CourseDetailScreen() {
   }, [user]);
 
   const handleAddToCart = async () => {
-    const existingCartData = await AsyncStorage.getItem("cart");
-    const cartData = existingCartData ? JSON.parse(existingCartData) : [];
-    const itemExists = cartData.some(
-      (item: any) => item._id === courseData._id
-    );
-    if (!itemExists) {
-      cartData.push(courseData);
-      await AsyncStorage.setItem("cart", JSON.stringify(cartData));
+    try {
+      const cartData = await readCartItems();
+      const itemExists = cartData.some(
+        (item) => String(item._id) === String(courseData._id)
+      );
+      if (!itemExists) {
+        cartData.push(courseData);
+        await AsyncStorage.setItem("cart", JSON.stringify(cartData));
+      }
+      router.push("/(routes)/cart");
+    } catch (error) {
+      console.error("Unable to add course to cart:", error);
+      Toast.show(
+        error instanceof Error ? error.message : "Unable to update your cart.",
+        { type: "danger" }
+      );
     }
-    router.push("/(routes)/cart");
   };
 
   let [fontsLoaded, fontError] = useFonts({

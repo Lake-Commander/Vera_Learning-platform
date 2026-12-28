@@ -24,9 +24,10 @@ import * as FileSystem from "expo-file-system";
 import { apiRequest } from "@/utils/api";
 import { supabase } from "@/utils/supabase";
 import { router } from "expo-router";
+import { Toast } from "react-native-toast-notifications";
 
 export default function ProfileScreen() {
-  const { user, loading, setRefetch } = useUser();
+  const { user, loading, error: userError, refreshUser } = useUser();
   const [image, setImage] = useState<string | null>(null);
   const [loader, setLoader] = useState(false);
 
@@ -43,49 +44,54 @@ export default function ProfileScreen() {
   }
 
   const logoutHandler = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      router.replace("/(routes)/login");
+    } catch (error) {
       console.error("Could not sign out:", error);
-      return;
+      Toast.show(
+        error instanceof Error ? error.message : "Unable to sign out.",
+        { type: "danger" }
+      );
     }
-    router.push("/(routes)/login");
   };
 
   const pickImage = async () => {
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
-    });
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+      if (result.canceled) return;
 
-    if (!result.canceled) {
+      setLoader(true);
       const asset = result.assets[0];
       const base64 = await FileSystem.readAsStringAsync(asset.uri, {
         encoding: FileSystem.EncodingType.Base64,
       });
-      setLoader(true);
       const contentType = ["image/jpeg", "image/png", "image/webp"].includes(
         asset.mimeType ?? ""
       )
         ? asset.mimeType
         : "image/jpeg";
       const base64Image = `data:${contentType};base64,${base64}`;
+      await apiRequest("/update-user-avatar", {
+        method: "PUT",
+        body: { avatar: base64Image },
+      });
       setImage(asset.uri);
-
-      try {
-        await apiRequest("/update-user-avatar", {
-          method: "PUT",
-          body: {
-            avatar: base64Image,
-          },
-        });
-        setRefetch(true);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoader(false);
-      }
+      refreshUser();
+    } catch (error) {
+      console.error("Unable to update profile photo:", error);
+      Toast.show(
+        error instanceof Error ? error.message : "Unable to update profile photo.",
+        { type: "danger" }
+      );
+    } finally {
+      setLoader(false);
     }
   };
 
@@ -138,6 +144,14 @@ export default function ProfileScreen() {
             >
               {user?.name}
             </Text>
+            {userError ? (
+              <Text
+                accessibilityRole="alert"
+                style={{ color: "#B42318", textAlign: "center", marginTop: 8 }}
+              >
+                {userError}
+              </Text>
+            ) : null}
             <View style={{ marginHorizontal: 16, marginTop: 30 }}>
               <Text
                 style={{
@@ -155,6 +169,7 @@ export default function ProfileScreen() {
                   justifyContent: "space-between",
                   marginBottom: 20,
                 }}
+                onPress={() => router.push("/(routes)/profile-details")}
               >
                 <View
                   style={{
@@ -196,9 +211,7 @@ export default function ProfileScreen() {
                     </Text>
                   </View>
                 </View>
-                <TouchableOpacity>
-                  <AntDesign name="right" size={26} color={"#CBD5E0"} />
-                </TouchableOpacity>
+                <AntDesign name="right" size={26} color={"#CBD5E0"} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={{
@@ -260,7 +273,7 @@ export default function ProfileScreen() {
                   justifyContent: "space-between",
                   marginBottom: 20,
                 }}
-                onPress={() => logoutHandler()}
+                onPress={() => void logoutHandler()}
               >
                 <View
                   style={{
@@ -286,17 +299,11 @@ export default function ProfileScreen() {
                       color={"black"}
                     />
                   </View>
-                  <TouchableOpacity onPress={() => logoutHandler()}>
-                    <Text
-                      style={{ fontSize: 16, fontFamily: "Nunito_700Bold" }}
-                    >
-                      Log Out
-                    </Text>
-                  </TouchableOpacity>
+                  <Text style={{ fontSize: 16, fontFamily: "Nunito_700Bold" }}>
+                    Log Out
+                  </Text>
                 </View>
-                <TouchableOpacity>
-                  <AntDesign name="right" size={26} color={"#CBD5E0"} />
-                </TouchableOpacity>
+                <AntDesign name="right" size={26} color={"#CBD5E0"} />
               </TouchableOpacity>
             </View>
           </ScrollView>

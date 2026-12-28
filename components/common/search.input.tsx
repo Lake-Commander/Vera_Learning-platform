@@ -6,9 +6,10 @@ import {
   FlatList,
   Text,
   Image,
+  ActivityIndicator,
 } from "react-native";
 import { useFonts, Nunito_700Bold } from "@expo-google-fonts/nunito";
-import { AntDesign, Ionicons } from "@expo/vector-icons";
+import { AntDesign } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/utils/api";
 import { router } from "expo-router";
@@ -19,26 +20,39 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
   const [value, setValue] = useState("");
   const [courses, setcourses] = useState<CoursesType[]>([]);
   const [filteredCourses, setFilteredCourses] = useState<CoursesType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    apiRequest<{ courses: CoursesType[] }>("/get-courses")
+    let active = true;
+    void apiRequest<{ courses: CoursesType[] }>("/get-courses")
       .then((res) => {
+        if (!active) return;
         setcourses(res.courses);
-        if (!homeScreen) {
-          setFilteredCourses(res.courses);
+        if (!homeScreen) setFilteredCourses(res.courses);
+      })
+      .catch((error: unknown) => {
+        console.error("Unable to load courses for search:", error);
+        if (active) {
+          setErrorMessage(
+            error instanceof Error ? error.message : "Unable to load courses."
+          );
         }
       })
-      .catch((error) => {
-        console.error(error);
+      .finally(() => {
+        if (active) setLoading(false);
       });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [homeScreen]);
 
   useEffect(() => {
-    if (homeScreen && value === "") {
+    if (homeScreen && value.trim() === "") {
       setFilteredCourses([]);
-    } else if (value) {
+    } else if (value.trim()) {
       const filtered = courses.filter((course: CoursesType) =>
-        course.name.toLowerCase().includes(value.toLowerCase())
+        course.name.toLowerCase().includes(value.trim().toLowerCase())
       );
       setFilteredCourses(filtered);
     } else if (!homeScreen) {
@@ -54,7 +68,7 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
     return null;
   }
 
-  const renderCourseItem = ({ item }: { item: CoursesType }) => (
+  const renderCourseItem = (item: CoursesType) => (
     <TouchableOpacity
       style={{
         backgroundColor: "#fff",
@@ -71,7 +85,11 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
       }
     >
       <Image
-        source={{ uri: item?.thumbnail?.url }}
+        source={
+          item?.thumbnail?.url
+            ? { uri: item.thumbnail.url }
+            : require("@/assets/empty_cart.png")
+        }
         style={{ width: 60, height: 60, borderRadius: 10 }}
       />
       <Text
@@ -95,7 +113,7 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
             placeholder="Search"
             value={value}
             onChangeText={setValue}
-            placeholderTextColor={"#C67cc"}
+            placeholderTextColor="#8A8A8A"
           />
           <TouchableOpacity
             style={styles.searchIconContainer}
@@ -105,33 +123,38 @@ export default function SearchInput({ homeScreen }: { homeScreen?: boolean }) {
           </TouchableOpacity>
         </View>
       </View>
-      <View style={{ paddingHorizontal: 10 }}>
+      {!homeScreen ? (
         <FlatList
+          contentContainerStyle={{ paddingHorizontal: 10 }}
           data={filteredCourses}
-          keyExtractor={(item: CoursesType) => item._id}
-          renderItem={
-            homeScreen
-              ? renderCourseItem
-              : ({ item }) => <CourseCard item={item} key={item._id} />
+          keyExtractor={(item) => String(item._id)}
+          renderItem={({ item }) => <CourseCard item={item} />}
+          ListEmptyComponent={
+            loading ? (
+              <ActivityIndicator color="#2467EC" style={{ marginTop: 24 }} />
+            ) : (
+              <Text style={styles.emptyText}>
+                {errorMessage ||
+                  (courses.length === 0
+                    ? "No courses have been published yet."
+                    : "No courses match your search.")}
+              </Text>
+            )
           }
         />
-      </View>
-      {!homeScreen && (
-        <>
-          {filteredCourses?.length === 0 && (
-            <Text
-              style={{
-                textAlign: "center",
-                paddingTop: 50,
-                fontSize: 20,
-                fontWeight: "600",
-              }}
-            >
-              No data avaialble to show!
+      ) : value.trim() ? (
+        <View style={{ paddingHorizontal: 10 }}>
+          {filteredCourses.slice(0, 5).map((item) => renderCourseItem(item))}
+          {!loading && filteredCourses.length === 0 ? (
+            <Text style={styles.emptyText}>
+              {errorMessage ||
+                (courses.length === 0
+                  ? "No courses have been published yet."
+                  : "No courses match your search.")}
             </Text>
-          )}
-        </>
-      )}
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -170,5 +193,11 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     width: 271,
     height: 48,
+  },
+  emptyText: {
+    color: "#575757",
+    fontSize: 16,
+    paddingTop: 32,
+    textAlign: "center",
   },
 });

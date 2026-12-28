@@ -1,93 +1,151 @@
+import { supabase } from "@/utils/supabase";
+import useUser from "@/hooks/auth/useUser";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router, useLocalSearchParams } from "expo-router";
+import { useRef, useState } from "react";
 import {
-  View,
-  Text,
+  ActivityIndicator,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
-import React, { useRef, useState } from "react";
-import Button from "@/components/button/button";
-import { router } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { supabase } from "@/utils/supabase";
 import { Toast } from "react-native-toast-notifications";
 
+const CODE_LENGTH = 6;
+
 export default function VerifyAccountScreen() {
-  const [code, setCode] = useState(new Array(6).fill(""));
+  const [code, setCode] = useState(Array<string>(CODE_LENGTH).fill(""));
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const inputs = useRef<Array<{ focus: () => void } | null>>([]);
+  const { refreshUser } = useUser();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
 
-  const inputs = useRef<any>([...Array(4)].map(() => React.createRef()));
+  const handleInput = (text: string, index: number) => {
+    const digits = text.replace(/\D/g, "");
+    const nextCode = [...code];
 
-  const handleInput = (text: any, index: any) => {
-    const newCode = [...code];
-    newCode[index] = text;
-    setCode(newCode);
-
-    if (text && index < 5) {
-      inputs.current[index + 1].current.focus();
+    if (digits.length > 1) {
+      for (let offset = 0; offset < digits.length && index + offset < CODE_LENGTH; offset++) {
+        nextCode[index + offset] = digits[offset];
+      }
+      setCode(nextCode);
+      inputs.current[Math.min(index + digits.length, CODE_LENGTH - 1)]?.focus();
+      return;
     }
 
-    if (text === "" && index > 0) {
-      inputs.current[index - 1].current.focus();
+    nextCode[index] = digits;
+    setCode(nextCode);
+    if (digits && index < CODE_LENGTH - 1) {
+      inputs.current[index + 1]?.focus();
+    } else if (!digits && index > 0) {
+      inputs.current[index - 1]?.focus();
     }
   };
 
-  const handleSumbit = async () => {
+  const handleSubmit = async () => {
     const otp = code.join("");
-    const email = await AsyncStorage.getItem("activation_email");
+    if (!/^\d{6}$/.test(otp)) {
+      setErrorMessage("Enter the six-digit verification code.");
+      return;
+    }
 
+    setSubmitting(true);
+    setErrorMessage("");
     try {
-      if (!email) throw new Error("No pending Supabase sign-up was found.");
-      const { error } = await supabase.auth.verifyOtp({
+      const email = await AsyncStorage.getItem("activation_email");
+      if (!email) throw new Error("No pending sign-up was found. Sign up again.");
+
+      const { data, error } = await supabase.auth.verifyOtp({
         email,
         token: otp,
         type: "signup",
       });
       if (error) throw error;
-      await AsyncStorage.removeItem("activation_email");
-      Toast.show("Your account activated successfully!", {
-        type: "success",
-      });
-      setCode(new Array(6).fill(""));
-      router.replace("/(tabs)");
+      if (!data.session) {
+        throw new Error("Email verified. Please sign in to continue.");
+      }
+
+      let savedReturnTo: string | null = returnTo ?? null;
+      try {
+        savedReturnTo ??= await AsyncStorage.getItem("activation_return_to");
+        await AsyncStorage.removeItem("activation_email");
+        await AsyncStorage.removeItem("activation_return_to");
+      } catch (storageError) {
+        console.error("Could not clear pending verification data:", storageError);
+      }
+      refreshUser();
+      Toast.show("Your account is verified.", { type: "success" });
+      router.replace(
+        returnTo === "cart" || savedReturnTo === "cart"
+          ? "/(routes)/cart"
+          : "/(tabs)"
+      );
     } catch (error) {
-      console.error(error);
-      Toast.show("Your OTP is not valid or expired!", {
-        type: "danger",
-      });
+      console.error("Account verification failed:", error);
+      const message =
+        error instanceof Error ? error.message : "The code could not be verified.";
+      setErrorMessage(message);
+      Toast.show(message, { type: "danger" });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.headerText}>Verification Code</Text>
-      <Text style={styles.subText}>
-        We have sent the verification code to your email address
+      <Text style={styles.title}>Verify your email</Text>
+      <Text style={styles.description}>
+        Enter the six-digit code sent to your email address.
       </Text>
-      <View style={styles.inputContainer}>
-        {code.map((_, index) => (
+      <View style={styles.codeRow}>
+        {code.map((digit, index) => (
           <TextInput
             key={index}
-            style={styles.inputBox}
-            keyboardType="number-pad"
-            maxLength={1}
-            onChangeText={(text) => handleInput(text, index)}
-            value={code[index]}
-            ref={inputs.current[index]}
+            accessibilityLabel={`Verification digit ${index + 1}`}
             autoFocus={index === 0}
+            keyboardType="number-pad"
+            maxLength={CODE_LENGTH}
+            onChangeText={(text) => handleInput(text, index)}
+            onKeyPress={({ nativeEvent }) => {
+              if (nativeEvent.key === "Backspace" && !code[index] && index > 0) {
+                inputs.current[index - 1]?.focus();
+              }
+            }}
+            ref={(input) => {
+              inputs.current[index] = input;
+            }}
+            style={styles.codeInput}
+            value={digit}
           />
         ))}
       </View>
-      <View style={{ marginTop: 10 }}>
-        <Button title="Submit" onPress={handleSumbit} />
-      </View>
-      <View style={styles.loginLink}>
-        <Text style={[styles.backText, { fontFamily: "Nunito_700Bold" }]}>
-          Back To?
+      {errorMessage ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {errorMessage}
         </Text>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={[styles.loginText, { fontFamily: "Nunito_700Bold" }]}>
-            Sign In
-          </Text>
+      ) : null}
+      <TouchableOpacity
+        accessibilityRole="button"
+        disabled={submitting}
+        onPress={() => void handleSubmit()}
+        style={[styles.submitButton, submitting && styles.disabledButton]}
+      >
+        {submitting ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.submitButtonText}>Verify account</Text>
+        )}
+      </TouchableOpacity>
+      <View style={styles.loginRow}>
+        <Text style={styles.loginText}>Already verified?</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => router.replace("/(routes)/login")}
+        >
+          <Text style={styles.link}>Sign in</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -96,45 +154,79 @@ export default function VerifyAccountScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     alignItems: "center",
+    backgroundColor: "#F6F7F9",
+    flex: 1,
     justifyContent: "center",
-    padding: 20,
-    backgroundColor: "#fff",
+    padding: 24,
   },
-  headerText: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginBottom: 10,
+  title: {
+    color: "#17191D",
+    fontFamily: "Raleway_700Bold",
+    fontSize: 24,
   },
-  subText: {
+  description: {
+    color: "#575757",
+    fontFamily: "Nunito_400Regular",
     fontSize: 16,
-    color: "#666",
-    marginBottom: 20,
+    marginTop: 8,
     textAlign: "center",
   },
-  inputContainer: {
+  codeRow: {
     flexDirection: "row",
-    marginBottom: 20,
+    gap: 6,
+    justifyContent: "center",
+    marginTop: 28,
+    width: "100%",
   },
-  inputBox: {
-    width: 60,
-    height: 60,
+  codeInput: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "#D5DCE8",
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#ddd",
-    textAlign: "center",
-    marginRight: 10,
-    borderRadius: 10,
+    color: "#17191D",
+    flex: 1,
+    fontFamily: "Nunito_700Bold",
     fontSize: 20,
+    height: 52,
+    maxWidth: 48,
+    textAlign: "center",
   },
-  loginLink: {
+  error: {
+    color: "#B42318",
+    fontFamily: "Nunito_600SemiBold",
+    marginTop: 14,
+    textAlign: "center",
+  },
+  submitButton: {
+    alignItems: "center",
+    backgroundColor: "#2467EC",
+    borderRadius: 10,
+    justifyContent: "center",
+    marginTop: 20,
+    minHeight: 52,
+    width: "100%",
+  },
+  disabledButton: {
+    opacity: 0.7,
+  },
+  submitButtonText: {
+    color: "#FFFFFF",
+    fontFamily: "Nunito_700Bold",
+    fontSize: 16,
+  },
+  loginRow: {
+    alignItems: "center",
     flexDirection: "row",
-    marginTop: 30,
+    gap: 8,
+    marginTop: 24,
   },
   loginText: {
-    color: "#3876EE",
-    marginLeft: 5,
-    fontSize: 16,
+    color: "#575757",
+    fontFamily: "Nunito_400Regular",
   },
-  backText: { fontSize: 16 },
+  link: {
+    color: "#2467EC",
+    fontFamily: "Nunito_700Bold",
+  },
 });

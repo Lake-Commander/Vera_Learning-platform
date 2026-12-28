@@ -1,82 +1,103 @@
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  Dimensions,
-} from "react-native";
-import {
-  useFonts,
-  Raleway_700Bold,
-  Raleway_600SemiBold,
-} from "@expo-google-fonts/raleway";
-import {
-  Nunito_600SemiBold,
-  Nunito_500Medium,
-} from "@expo-google-fonts/nunito";
-import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/utils/api";
 import CourseCard from "@/components/cards/course.card";
+import { router } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function AllCourses() {
   const [courses, setCourses] = useState<CoursesType[]>([]);
-  const flatListRef = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  useEffect(() => {
-    apiRequest<{ courses: CoursesType[] }>("/get-courses")
-      .then((res) => setCourses(res.courses))
-      .catch((error) => console.error(error));
+  const loadCourses = useCallback(async () => {
+    setLoading(true);
+    setErrorMessage("");
+    try {
+      const response =
+        await apiRequest<{ courses: CoursesType[] }>("/get-courses");
+      setCourses(response.courses.slice(0, 3));
+    } catch (error) {
+      console.error("Unable to load home courses:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to load courses."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  let [fontsLoaded, fontError] = useFonts({
-    Raleway_700Bold,
-    Nunito_600SemiBold,
-    Raleway_600SemiBold,
-    Nunito_500Medium,
-  });
-
-  if (!fontsLoaded && !fontError) {
-    return null;
-  }
+  useEffect(() => {
+    void loadCourses();
+  }, [loadCourses]);
 
   return (
-    <View style={{ flex: 1, marginHorizontal: 16 }}>
+    <View style={{ marginHorizontal: 16, marginBottom: 20 }}>
       <View
         style={{
-          flexDirection: "row",
           alignItems: "center",
+          flexDirection: "row",
           justifyContent: "space-between",
         }}
       >
         <Text
           style={{
-            fontSize: 20,
-            color: "#000000",
+            color: "#17191D",
             fontFamily: "Raleway_700Bold",
+            fontSize: 20,
           }}
         >
           Popular courses
         </Text>
-        <TouchableOpacity onPress={() => router.push("/(tabs)/courses")}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => router.push("/(tabs)/courses")}
+        >
           <Text
             style={{
-              fontSize: 15,
               color: "#2467EC",
               fontFamily: "Nunito_600SemiBold",
+              fontSize: 15,
             }}
           >
-            See All
+            See all
           </Text>
         </TouchableOpacity>
       </View>
-      <FlatList
-        ref={flatListRef}
-        data={courses}
-        showsHorizontalScrollIndicator={false}
-        keyExtractor={(item) => item._id.toString()}
-        renderItem={({ item }) => <CourseCard item={item} />}
-      />
+      {loading ? (
+        <ActivityIndicator color="#2467EC" style={{ marginTop: 24 }} />
+      ) : errorMessage ? (
+        <View style={{ alignItems: "flex-start", marginTop: 12 }}>
+          <Text accessibilityRole="alert" style={{ color: "#B42318" }}>
+            {errorMessage}
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => void loadCourses()}
+            style={{
+              backgroundColor: "#2467EC",
+              borderRadius: 8,
+              marginTop: 10,
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+            }}
+          >
+            <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : courses.length > 0 ? (
+        courses.map((course) => (
+          <CourseCard item={course} key={String(course._id)} />
+        ))
+      ) : (
+        <Text style={{ color: "#575757", marginTop: 12 }}>
+          No courses have been published yet.
+        </Text>
+      )}
     </View>
   );
 }

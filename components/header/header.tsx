@@ -3,22 +3,31 @@ import { Raleway_700Bold } from "@expo-google-fonts/raleway";
 import { useFonts } from "expo-font";
 import useUser from "@/hooks/auth/useUser";
 import { Feather } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { readCartItems } from "@/utils/cart";
 
 export default function Header() {
-  const [cartItems, setCartItems] = useState([]);
-
-  useEffect(() => {
-    const subscription = async () => {
-      const cart: any = await AsyncStorage.getItem("cart");
-      setCartItems(JSON.parse(cart));
-    };
-    subscription();
-  }, []);
+  const [cartCount, setCartCount] = useState(0);
 
   const { user } = useUser();
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void readCartItems()
+        .then((items) => {
+          if (active) setCartCount(items.length);
+        })
+        .catch((error: unknown) => {
+          console.error("Unable to load cart count:", error);
+          if (active) setCartCount(0);
+        });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   let [fontsLoaded, fontError] = useFonts({
     Raleway_700Bold,
@@ -33,7 +42,9 @@ export default function Header() {
         <TouchableOpacity onPress={() => router.push("/(tabs)/profile")}>
           <Image
             source={
-              user?.avatar ? user.avatar : require("@/assets/icons/User.png")
+              user?.avatar?.url
+                ? { uri: user.avatar.url }
+                : require("@/assets/icons/User.png")
             }
             style={styles.image}
           />
@@ -55,7 +66,7 @@ export default function Header() {
           <Feather name="shopping-bag" size={26} color={"black"} />
           <View style={styles.bellContainer}>
             <Text style={{ color: "#fff", fontSize: 14 }}>
-              {cartItems?.length}
+              {cartCount}
             </Text>
           </View>
         </View>
