@@ -28,6 +28,7 @@ const lightColors = {
   purple: "#5B43CF",
   purpleDark: "#211A35",
   purpleLight: "#725DD7",
+  brandAccent: "#B58A1D",
   gold: "#684FDB",
   goldPale: "#F2EFFF",
   cream: "#FAFAFB",
@@ -50,6 +51,7 @@ const darkColors: typeof lightColors = {
   purple: "#8069E8",
   purpleDark: "#17151D",
   purpleLight: "#C9BEFF",
+  brandAccent: "#E3BD59",
   gold: "#A18DF7",
   goldPale: "#211D2C",
   cream: "#0A0A0B",
@@ -219,14 +221,12 @@ function BrandMark({ inverse = false }: { inverse?: boolean }) {
   const styles = useThemeStyles();
   return (
     <View style={styles.brand}>
-      <View style={styles.brandGlyph}>
-        <Text style={styles.brandGlyphLetter}>F</Text>
-        <View style={styles.brandGlyphDot} />
-      </View>
-      <Text style={styles.brandName}>
+      <Text accessibilityLabel="Fanavera" style={styles.brandName}>
+        <Text style={styles.brandNameF}>F</Text>
         <Text style={[styles.brandNameBase, inverse && styles.brandNameBaseInverse]}>an</Text>
         <Text style={styles.brandNameAccent}>avera</Text>
       </Text>
+      <View style={styles.brandNameDot} />
     </View>
   );
 }
@@ -267,7 +267,12 @@ function MenuLink({
 }) {
   const styles = useThemeStyles();
   return (
-    <HoverLift accessibilityRole="button" onPress={onPress} style={styles.menuLink}>
+    <HoverLift
+      accessibilityRole="button"
+      hoverStyle={styles.menuLinkHover}
+      onPress={onPress}
+      style={styles.menuLink}
+    >
       <View style={styles.menuLinkCopy}>
         <Text style={styles.menuLinkTitle}>{title}</Text>
         <Text style={styles.menuLinkDetail}>{detail}</Text>
@@ -337,6 +342,7 @@ function PrimaryButton({
   return (
     <HoverLift
       accessibilityRole="button"
+      hoverStyle={styles.primaryButtonHover}
       onPress={onPress}
       style={[styles.primaryButton, dark && styles.primaryButtonDark]}
     >
@@ -438,7 +444,7 @@ export default function PublicHomepage() {
   };
   const closeMegaMenuSoon = () => {
     if (hoverCloseRef.current) clearTimeout(hoverCloseRef.current);
-    hoverCloseRef.current = setTimeout(() => setMegaMenuOpen(false), 180);
+    hoverCloseRef.current = setTimeout(() => setMegaMenuOpen(false), 450);
   };
   const openSignup = () => {
     closeMenus();
@@ -489,7 +495,11 @@ export default function PublicHomepage() {
         </View>
       </View>
 
-      <View style={styles.header}>
+      <Pressable
+        accessible={false}
+        onHoverOut={!isCompact ? closeMegaMenuSoon : undefined}
+        style={styles.header}
+      >
         <View style={[styles.headerInner, isCompact && styles.headerInnerCompact]}>
           <BrandMark />
           {!isCompact ? (
@@ -498,28 +508,55 @@ export default function PublicHomepage() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded: megaMenuOpen }}
                 onHoverIn={openMegaMenu}
-                onHoverOut={closeMegaMenuSoon}
                 onPress={() => setMegaMenuOpen((open) => !open)}
-                style={[styles.navTrigger, megaMenuOpen && styles.navTriggerActive]}
+                style={[
+                  styles.navTrigger,
+                  megaMenuOpen && styles.navTriggerActive,
+                ]}
               >
                 <Text style={styles.navText}>Explore</Text>
                 <Text style={styles.navChevron}>{megaMenuOpen ? "⌃" : "⌄"}</Text>
               </Pressable>
-              <TouchableOpacity onPress={() => goToPage("/learning")} style={styles.navLink}>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
+                onPress={() => goToPage("/learning")}
+                style={styles.navLink}
+              >
                 <Text style={styles.navText}>Learning</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToPage("/careers")} style={styles.navLink}>
+              </HoverLift>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
+                onPress={() => goToPage("/careers")}
+                style={styles.navLink}
+              >
                 <Text style={styles.navText}>Careers</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToPage("/community")} style={styles.navLink}>
+              </HoverLift>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
+                onPress={() => goToPage("/community")}
+                style={styles.navLink}
+              >
                 <Text style={styles.navText}>Community</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToPage("/pricing")} style={styles.navLink}>
+              </HoverLift>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
+                onPress={() => goToPage("/pricing")}
+                style={styles.navLink}
+              >
                 <Text style={styles.navText}>Pricing</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => openInternal("/blog")} style={styles.navLink}>
+              </HoverLift>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
+                onPress={() => openInternal("/blog")}
+                style={styles.navLink}
+              >
                 <Text style={styles.navText}>Blog</Text>
-              </TouchableOpacity>
+              </HoverLift>
             </View>
           ) : (
             <TouchableOpacity
@@ -534,9 +571,14 @@ export default function PublicHomepage() {
           )}
           {!isCompact ? (
             <View style={styles.headerActions}>
-              <TouchableOpacity onPress={openLogin} style={styles.navLink}>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
+                onPress={openLogin}
+                style={styles.navLink}
+              >
                 <Text style={styles.navText}>Log in</Text>
-              </TouchableOpacity>
+              </HoverLift>
               <PrimaryButton onPress={openSignup}>
                 <Text style={styles.primaryButtonText}>Create account</Text>
               </PrimaryButton>
@@ -663,7 +705,7 @@ export default function PublicHomepage() {
             </View>
           </View>
         ) : null}
-      </View>
+      </Pressable>
 
       <ScrollView contentContainerStyle={styles.scrollContent} onScroll={megaMenuOpen ? closeMegaMenuSoon : undefined}>
         <View style={styles.hero}>
@@ -676,7 +718,7 @@ export default function PublicHomepage() {
                 Learn for{"\n"}what’s <Text style={styles.heroTitleAccent}>next.</Text>
               </Text>
               <Text style={styles.heroDetail}>
-                Exam prep, career tools, and practical learning paths—together in
+                Exam prep, career tools, and practical learning paths, together in
                 one place, with Vera helping you take the next step.
               </Text>
               <View style={[styles.heroActions, isMobile && styles.heroActionsMobile]}>
@@ -790,6 +832,7 @@ export default function PublicHomepage() {
                 return (
                   <HoverLift
                     key={course.id}
+                    hoverStyle={styles.cardHover}
                     style={[styles.courseCard, isMobile && styles.courseCardMobile]}
                   >
                     <View style={styles.courseImageWrap}>
@@ -902,7 +945,11 @@ export default function PublicHomepage() {
           </View>
           <View style={[styles.serviceGrid, isMobile && styles.serviceGridMobile]}>
             {serviceCards.map((service) => (
-              <HoverLift key={service.title} style={styles.serviceCard}>
+              <HoverLift
+                hoverStyle={styles.cardHover}
+                key={service.title}
+                style={styles.serviceCard}
+              >
                 <Image
                   accessibilityLabel={service.title}
                   resizeMode="cover"
@@ -1008,6 +1055,7 @@ export default function PublicHomepage() {
               {feed.offers.slice(0, 3).map((offer, index) => (
                 <HoverLift
                   key={offer.slug}
+                  hoverStyle={styles.cardHover}
                   style={[
                     styles.offerCard,
                     index === 1 && styles.offerCardPurple,
@@ -1066,6 +1114,7 @@ export default function PublicHomepage() {
                 {feed.posts.slice(0, 3).map((post, index) => (
                   <HoverLift
                     accessibilityRole="button"
+                    hoverStyle={styles.cardHover}
                     key={post.slug}
                     onPress={() => openInternal(`/blog/${encodeURIComponent(post.slug)}`)}
                     style={styles.blogCard}
@@ -1172,7 +1221,7 @@ export default function PublicHomepage() {
             <View style={styles.footerBrandBlock}>
               <BrandMark inverse />
               <Text style={styles.footerDescription}>
-                Learning, careers, and useful next steps—with Vera in your corner.
+                Learning, careers, and useful next steps, with Vera in your corner.
               </Text>
             </View>
             <View style={styles.footerColumn}>
@@ -1292,39 +1341,34 @@ function createStyles(colors: HomepagePalette) {
   },
   brand: {
     alignItems: "center",
-    flexDirection: "row",
-    gap: 8,
-  },
-  brandGlyph: {
-    alignItems: "center",
-    height: 38,
-    justifyContent: "center",
     position: "relative",
-    width: 25,
+    paddingBottom: 4,
   },
-  brandGlyphLetter: {
+  brandName: {
+    fontFamily: "Raleway_800ExtraBold",
+    fontSize: 24,
+    letterSpacing: -1.2,
+    lineHeight: 34,
+  },
+  brandNameF: {
     color: colors.purple,
     fontFamily: "Raleway_800ExtraBold",
-    fontSize: 33,
-    lineHeight: 36,
+    fontSize: 27,
+    letterSpacing: -1.7,
   },
-  brandGlyphDot: {
+  brandNameDot: {
     backgroundColor: colors.purple,
-    borderRadius: 3,
+    borderRadius: 2,
     bottom: 0,
-    height: 5,
+    height: 4,
+    left: 6,
     position: "absolute",
-    width: 5,
+    width: 4,
   },
   veraAvatar: {
     backgroundColor: colors.lavender,
     borderColor: colors.white,
     borderWidth: 2,
-  },
-  brandName: {
-    fontFamily: "Raleway_800ExtraBold",
-    fontSize: 23,
-    letterSpacing: -1.1,
   },
   brandNameBase: {
     color: colors.ink,
@@ -1333,7 +1377,7 @@ function createStyles(colors: HomepagePalette) {
     color: colors.white,
   },
   brandNameAccent: {
-    color: colors.coral,
+    color: colors.brandAccent,
   },
   desktopNav: {
     alignItems: "center",
@@ -1344,6 +1388,15 @@ function createStyles(colors: HomepagePalette) {
     borderRadius: 18,
     paddingHorizontal: 10,
     paddingVertical: 10,
+  },
+  navLinkHover: {
+    backgroundColor: colors.lavender,
+  },
+  cardHover: {
+    borderColor: colors.purpleLight,
+    shadowColor: colors.purple,
+    shadowOpacity: 0.13,
+    shadowRadius: 16,
   },
   navTrigger: {
     alignItems: "center",
@@ -1382,6 +1435,9 @@ function createStyles(colors: HomepagePalette) {
     minHeight: 46,
     paddingHorizontal: 18,
   },
+  primaryButtonHover: {
+    backgroundColor: colors.purple,
+  },
   primaryButtonDark: {
     backgroundColor: colors.ink,
   },
@@ -1413,7 +1469,7 @@ function createStyles(colors: HomepagePalette) {
     paddingHorizontal: 28,
     position: "absolute",
     right: 0,
-    top: 82,
+    top: 80,
     zIndex: 6,
   },
   megaMenuInner: {
@@ -1453,6 +1509,9 @@ function createStyles(colors: HomepagePalette) {
     minHeight: 62,
     paddingHorizontal: 9,
     paddingVertical: 8,
+  },
+  menuLinkHover: {
+    backgroundColor: colors.lavender,
   },
   menuLinkCopy: {
     flex: 1,

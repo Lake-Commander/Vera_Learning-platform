@@ -41,6 +41,7 @@ const lightColors = {
   ink: "#171717",
   purple: "#5B43CF",
   purpleDark: "#211A35",
+  brandAccent: "#B58A1D",
   lilac: "#F3F1FC",
   cream: "#FAFAFB",
   coral: "#735BE0",
@@ -62,6 +63,7 @@ const darkColors: typeof lightColors = {
   ink: "#F5F5F7",
   purple: "#8069E8",
   purpleDark: "#17151D",
+  brandAccent: "#E3BD59",
   lilac: "#1C1925",
   cream: "#0A0A0B",
   coral: "#C4B6FF",
@@ -233,14 +235,12 @@ function BrandWordmark({ inverse = false }: { inverse?: boolean }) {
   const styles = useThemeStyles();
   return (
     <View style={styles.brand}>
-      <View style={styles.brandGlyph}>
-        <Text style={styles.brandGlyphText}>F</Text>
-        <View style={styles.brandDot} />
-      </View>
-      <Text style={styles.brandWord}>
+      <Text accessibilityLabel="Fanavera" style={styles.brandWord}>
+        <Text style={styles.brandF}>F</Text>
         <Text style={[styles.brandFan, inverse && styles.brandFanInverse]}>an</Text>
         <Text style={styles.brandVera}>avera</Text>
       </Text>
+      <View style={styles.brandDot} />
     </View>
   );
 }
@@ -258,6 +258,7 @@ function ActionButton({
   return (
     <HoverLift
       accessibilityRole="button"
+      hoverStyle={secondary ? styles.buttonSecondaryHover : styles.buttonHover}
       onPress={onPress}
       style={[styles.button, secondary && styles.buttonSecondary]}
     >
@@ -333,11 +334,11 @@ export default function MarketingPage({ kind }: { kind: MarketingPageKind }) {
           </TouchableOpacity>
           {!isMobile ? (
             <View style={styles.nav}>
-              <TouchableOpacity onPress={() => router.push("/learning")}><Text style={styles.navText}>Learning</Text></TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push("/community")}><Text style={styles.navText}>Community</Text></TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push("/careers")}><Text style={styles.navText}>Careers</Text></TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push("/pricing")}><Text style={styles.navText}>Pricing</Text></TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push("/about")}><Text style={styles.navText}>About</Text></TouchableOpacity>
+              <HoverLift accessibilityRole="button" hoverStyle={styles.navLinkHover} onPress={() => router.push("/learning")} style={styles.navLink}><Text style={styles.navText}>Learning</Text></HoverLift>
+              <HoverLift accessibilityRole="button" hoverStyle={styles.navLinkHover} onPress={() => router.push("/community")} style={styles.navLink}><Text style={styles.navText}>Community</Text></HoverLift>
+              <HoverLift accessibilityRole="button" hoverStyle={styles.navLinkHover} onPress={() => router.push("/careers")} style={styles.navLink}><Text style={styles.navText}>Careers</Text></HoverLift>
+              <HoverLift accessibilityRole="button" hoverStyle={styles.navLinkHover} onPress={() => router.push("/pricing")} style={styles.navLink}><Text style={styles.navText}>Pricing</Text></HoverLift>
+              <HoverLift accessibilityRole="button" hoverStyle={styles.navLinkHover} onPress={() => router.push("/about")} style={styles.navLink}><Text style={styles.navText}>About</Text></HoverLift>
             </View>
           ) : (
             <TouchableOpacity
@@ -413,7 +414,7 @@ export default function MarketingPage({ kind }: { kind: MarketingPageKind }) {
           <View style={[styles.section, isMobile && styles.sectionMobile]}>
             <View style={styles.planGrid}>
               {draftPlans.map((plan) => (
-                <HoverLift key={plan.name} style={[styles.planCard, { backgroundColor: themedSurface(plan.color, palette) }, plan.featured && styles.planCardFeatured, isMobile && styles.planCardMobile]}>
+                <HoverLift hoverStyle={styles.cardHover} key={plan.name} style={[styles.planCard, { backgroundColor: themedSurface(plan.color, palette) }, plan.featured && styles.planCardFeatured, isMobile && styles.planCardMobile]}>
                   {plan.featured ? <Text style={styles.popular}>MOST POPULAR · DRAFT</Text> : null}
                   <Text style={styles.planName}>{plan.name}</Text>
                   <Text style={styles.planDescription}>{plan.description}</Text>
@@ -439,7 +440,7 @@ export default function MarketingPage({ kind }: { kind: MarketingPageKind }) {
         ) : kind === "faq" ? (
           <View style={[styles.section, isMobile && styles.sectionMobile]}>
             {page.cards.map((card, index) => (
-              <HoverLift key={card.title} style={[styles.faqCard, { backgroundColor: themedSurface(card.color, palette) }, isMobile && styles.faqCardMobile]}>
+              <HoverLift hoverStyle={styles.cardHover} key={card.title} style={[styles.faqCard, { backgroundColor: themedSurface(card.color, palette) }, isMobile && styles.faqCardMobile]}>
                 <Text style={styles.cardLabel}>{card.label} · 0{index + 1}</Text>
                 <Text style={styles.cardTitle}>{card.title}</Text>
                 <Text style={styles.cardDetail}>{card.detail}</Text>
@@ -455,7 +456,7 @@ export default function MarketingPage({ kind }: { kind: MarketingPageKind }) {
               </View>
               <View style={[styles.cardGrid, isMobile && styles.cardGridMobile]}>
                 {page.cards.map((card, index) => (
-                  <HoverLift key={card.title} style={[styles.infoCard, { backgroundColor: themedSurface(card.color, palette) }, isMobile && styles.infoCardMobile]}>
+                  <HoverLift hoverStyle={styles.cardHover} key={card.title} style={[styles.infoCard, { backgroundColor: themedSurface(card.color, palette) }, isMobile && styles.infoCardMobile]}>
                     <Text style={styles.cardIndex}>0{index + 1}</Text>
                     <Text style={styles.cardLabel}>{card.label}</Text>
                     <Text style={styles.cardTitle}>{card.title}</Text>
@@ -534,15 +535,16 @@ function createStyles(colors: ThemePalette) {
   header: { backgroundColor: colors.white, borderBottomColor: colors.line, borderBottomWidth: 1 },
   headerInner: { alignItems: "center", alignSelf: "center", flexDirection: "row", justifyContent: "space-between", maxWidth: 1280, minHeight: 82, paddingHorizontal: 28, width: "100%" },
   headerInnerMobile: { paddingHorizontal: 18 },
-  brand: { alignItems: "center", flexDirection: "row", gap: 7 },
-  brandGlyph: { alignItems: "center", height: 38, justifyContent: "center", position: "relative", width: 25 },
-  brandGlyphText: { color: colors.purple, fontFamily: "Raleway_800ExtraBold", fontSize: 33, lineHeight: 36 },
-  brandDot: { backgroundColor: colors.purple, borderRadius: 3, bottom: 0, height: 5, position: "absolute", width: 5 },
-  brandWord: { fontFamily: "Raleway_800ExtraBold", fontSize: 23, letterSpacing: -1.1 },
+  brand: { alignItems: "center", paddingBottom: 4, position: "relative" },
+  brandF: { color: colors.purple, fontFamily: "Raleway_800ExtraBold", fontSize: 27, letterSpacing: -1.7 },
+  brandDot: { backgroundColor: colors.purple, borderRadius: 2, bottom: 0, height: 4, left: 6, position: "absolute", width: 4 },
+  brandWord: { fontFamily: "Raleway_800ExtraBold", fontSize: 24, letterSpacing: -1.2, lineHeight: 34 },
   brandFan: { color: colors.ink },
   brandFanInverse: { color: colors.white },
-  brandVera: { color: colors.coral },
-  nav: { alignItems: "center", flexDirection: "row", gap: 25 },
+  brandVera: { color: colors.brandAccent },
+  nav: { alignItems: "center", flexDirection: "row", gap: 8 },
+  navLink: { borderRadius: 18, paddingHorizontal: 10, paddingVertical: 10 },
+  navLinkHover: { backgroundColor: colors.lilac },
   navText: { color: colors.ink, fontFamily: "Nunito_700Bold", fontSize: 13 },
   mobileMenuButton: { alignItems: "center", borderColor: colors.line, borderRadius: 12, borderWidth: 1, height: 42, justifyContent: "center", width: 44 },
   mobileMenuText: { color: colors.purple, fontSize: 22 },
@@ -560,7 +562,9 @@ function createStyles(colors: ThemePalette) {
   heroActions: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 24 },
   heroActionsMobile: { alignItems: "stretch", flexDirection: "column" },
   button: { alignItems: "center", backgroundColor: colors.gold, borderRadius: 26, flexDirection: "row", gap: 10, justifyContent: "center", minHeight: 48, paddingHorizontal: 18 },
+  buttonHover: { backgroundColor: colors.purple },
   buttonSecondary: { backgroundColor: colors.white, borderColor: colors.purple, borderWidth: 1 },
+  buttonSecondaryHover: { backgroundColor: colors.lilac },
   buttonText: { color: colors.buttonText, fontFamily: "Nunito_700Bold", fontSize: 13 },
   buttonTextSecondary: { color: colors.purple },
   buttonArrow: { color: colors.buttonText, fontFamily: "Nunito_700Bold", fontSize: 17 },
@@ -581,7 +585,7 @@ function createStyles(colors: ThemePalette) {
   sectionTitle: { color: colors.ink, fontFamily: "Raleway_800ExtraBold", fontSize: 34, lineHeight: 42, marginTop: 10 },
   cardGrid: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
   cardGridMobile: { flexDirection: "column" },
-  infoCard: { borderRadius: 20, flex: 1, minHeight: 230, minWidth: 210, padding: 22 },
+  infoCard: { borderColor: colors.line, borderRadius: 20, borderWidth: 1, flex: 1, minHeight: 230, minWidth: 210, padding: 22 },
   infoCardMobile: { flex: 0, minWidth: 0 },
   cardIndex: { color: colors.purple, fontFamily: "Raleway_700Bold", fontSize: 13 },
   cardLabel: { color: colors.purple, fontFamily: "Nunito_700Bold", fontSize: 9, letterSpacing: 1.2, marginTop: 15 },
@@ -602,6 +606,7 @@ function createStyles(colors: ThemePalette) {
   comingSoonTitle: { color: colors.white, fontFamily: "Raleway_700Bold", fontSize: 28, lineHeight: 36, marginBottom: 18, marginTop: 10, maxWidth: 620, textAlign: "center" },
   planGrid: { alignItems: "stretch", flexDirection: "row", flexWrap: "wrap", gap: 16 },
   planCard: { borderColor: colors.line, borderRadius: 22, borderWidth: 1, flex: 1, minWidth: 245, padding: 23 },
+  cardHover: { borderColor: colors.purple, shadowColor: colors.purple, shadowOpacity: 0.13, shadowRadius: 16 },
   planCardMobile: { flex: 0, minWidth: 0, width: "100%" },
   planCardFeatured: { borderColor: colors.purple, borderWidth: 2 },
   popular: { color: colors.purple, fontFamily: "Nunito_700Bold", fontSize: 9, letterSpacing: 1, marginBottom: 10 },
@@ -616,7 +621,7 @@ function createStyles(colors: ThemePalette) {
   pricingNote: { backgroundColor: colors.white, borderColor: colors.line, borderRadius: 17, borderWidth: 1, marginTop: 22, padding: 19 },
   pricingNoteTitle: { color: colors.ink, fontFamily: "Raleway_700Bold", fontSize: 15 },
   pricingNoteBody: { color: colors.muted, fontFamily: "Nunito_400Regular", fontSize: 12, lineHeight: 19, marginTop: 6 },
-  faqCard: { borderRadius: 18, marginBottom: 13, padding: 20 },
+  faqCard: { borderColor: colors.line, borderRadius: 18, borderWidth: 1, marginBottom: 13, padding: 20 },
   faqCardMobile: { marginBottom: 12 },
   bottomCta: { alignItems: "center", alignSelf: "center", backgroundColor: colors.lilac, borderRadius: 24, flexDirection: "row", gap: 24, justifyContent: "space-between", marginBottom: 50, maxWidth: 1168, paddingHorizontal: 32, paddingVertical: 29, width: "92%" },
   bottomCtaMobile: { alignItems: "flex-start", flexDirection: "column", paddingHorizontal: 22, width: "92%" },
