@@ -17,6 +17,14 @@
       "destination": "https://api.fanavera.com/offers/:path*"
     },
     {
+      "source": "/resume",
+      "destination": "https://api.fanavera.com/resume"
+    },
+    {
+      "source": "/interviews",
+      "destination": "https://api.fanavera.com/interviews"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api.fanavera.com/api/:path*"
     },
