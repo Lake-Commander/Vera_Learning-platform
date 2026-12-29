@@ -4,42 +4,70 @@ import { Raleway_700Bold, Raleway_800ExtraBold } from "@expo-google-fonts/ralewa
 import { useFonts } from "expo-font";
 import { router } from "expo-router";
 import * as Linking from "expo-linking";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Animated,
+  Pressable,
   Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useColorScheme,
   useWindowDimensions,
   View,
   type ImageSourcePropType,
   type ImageStyle,
   type StyleProp,
 } from "react-native";
+import HoverLift from "@/components/web/hover-lift";
 import { apiRequest } from "@/utils/api";
 
-const colors = {
-  ink: "#241A3A",
-  purple: "#5633A8",
-  purpleDark: "#39216F",
-  purpleLight: "#7759C4",
-  gold: "#F5BE43",
-  goldPale: "#FFF1C9",
-  cream: "#FBF8F1",
+const lightColors = {
+  ink: "#171717",
+  purple: "#5B43CF",
+  purpleDark: "#211A35",
+  purpleLight: "#725DD7",
+  gold: "#684FDB",
+  goldPale: "#F2EFFF",
+  cream: "#FAFAFB",
   white: "#FFFFFF",
-  muted: "#6F6A79",
-  line: "#E8E2EF",
-  lavender: "#F0EBFA",
-  coral: "#F27F70",
-  coralPale: "#FFF0EB",
-  green: "#DDF2E6",
-  blue: "#3A78B7",
-  bluePale: "#E8F3FF",
-  mint: "#DDF4EE",
-  pink: "#F8E8F2",
+  muted: "#667085",
+  line: "#E7E7EC",
+  lavender: "#F3F1FC",
+  coral: "#735BE0",
+  coralPale: "#F5F3FC",
+  green: "#684FDB",
+  blue: "#684FDB",
+  bluePale: "#F7F6FA",
+  mint: "#F4F3F9",
+  pink: "#F7F5FB",
+  buttonText: "#FFFFFF",
 };
 
+const darkColors: typeof lightColors = {
+  ink: "#F5F5F7",
+  purple: "#8069E8",
+  purpleDark: "#17151D",
+  purpleLight: "#C9BEFF",
+  gold: "#A18DF7",
+  goldPale: "#211D2C",
+  cream: "#0A0A0B",
+  white: "#141417",
+  muted: "#A1A1AA",
+  line: "#2A2A30",
+  lavender: "#1C1925",
+  coral: "#C4B6FF",
+  coralPale: "#211D2B",
+  green: "#B7A7FF",
+  blue: "#B7A7FF",
+  bluePale: "#151419",
+  mint: "#17161D",
+  pink: "#19171F",
+  buttonText: "#FFFFFF",
+};
+
+type HomepagePalette = typeof lightColors;
 const images = {
   hero: require("../../assets/homepage/study-group.jpg"),
   classroom: require("../../assets/homepage/classroom.jpg"),
@@ -171,6 +199,7 @@ function VeraAvatar({
   style?: StyleProp<ImageStyle>;
   accessibilityLabel?: string;
 }) {
+  const styles = useThemeStyles();
   return (
     <Image
       accessible
@@ -186,7 +215,8 @@ function VeraAvatar({
   );
 }
 
-function BrandMark() {
+function BrandMark({ inverse = false }: { inverse?: boolean }) {
+  const styles = useThemeStyles();
   return (
     <View style={styles.brand}>
       <View style={styles.brandGlyph}>
@@ -194,7 +224,7 @@ function BrandMark() {
         <View style={styles.brandGlyphDot} />
       </View>
       <Text style={styles.brandName}>
-        <Text style={styles.brandNameBase}>an</Text>
+        <Text style={[styles.brandNameBase, inverse && styles.brandNameBaseInverse]}>an</Text>
         <Text style={styles.brandNameAccent}>avera</Text>
       </Text>
     </View>
@@ -212,6 +242,7 @@ function SectionHeading({
   detail: string;
   centered?: boolean;
 }) {
+  const styles = useThemeStyles();
   return (
     <View style={[styles.sectionHeading, centered && styles.sectionHeadingCentered]}>
       <Text style={styles.sectionEyebrow}>{eyebrow}</Text>
@@ -234,14 +265,15 @@ function MenuLink({
   detail: string;
   onPress: () => void;
 }) {
+  const styles = useThemeStyles();
   return (
-    <TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.menuLink}>
+    <HoverLift accessibilityRole="button" onPress={onPress} style={styles.menuLink}>
       <View style={styles.menuLinkCopy}>
         <Text style={styles.menuLinkTitle}>{title}</Text>
         <Text style={styles.menuLinkDetail}>{detail}</Text>
       </View>
       <Text style={styles.menuLinkArrow}>↗</Text>
-    </TouchableOpacity>
+    </HoverLift>
   );
 }
 
@@ -256,6 +288,7 @@ function FeedEmpty({
   action: string;
   onPress: () => void;
 }) {
+  const styles = useThemeStyles();
   return (
     <View style={styles.feedEmpty}>
       <VeraAvatar size={50} />
@@ -300,14 +333,15 @@ function PrimaryButton({
   onPress: () => void;
   dark?: boolean;
 }) {
+  const styles = useThemeStyles();
   return (
-    <TouchableOpacity
+    <HoverLift
       accessibilityRole="button"
       onPress={onPress}
       style={[styles.primaryButton, dark && styles.primaryButtonDark]}
     >
       {children}
-    </TouchableOpacity>
+    </HoverLift>
   );
 }
 
@@ -320,10 +354,15 @@ export default function PublicHomepage() {
     Raleway_800ExtraBold,
   });
   const { width } = useWindowDimensions();
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === "dark" ? darkColors : lightColors;
+  const styles = useThemeStyles();
   const isMobile = width < 760;
   const isCompact = width < 1080;
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const hoverCloseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const megaMenuEntrance = useRef(new Animated.Value(0)).current;
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const [feed, setFeed] = useState<HomepageFeed>(emptyFeed);
   const [feedLoading, setFeedLoading] = useState(true);
@@ -370,9 +409,36 @@ export default function PublicHomepage() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [megaMenuOpen]);
 
+  useEffect(
+    () => () => {
+      if (hoverCloseRef.current) clearTimeout(hoverCloseRef.current);
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (megaMenuOpen) {
+      megaMenuEntrance.setValue(0);
+      Animated.timing(megaMenuEntrance, {
+        toValue: 1,
+        duration: 160,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [megaMenuEntrance, megaMenuOpen]);
+
   const closeMenus = () => {
+    if (hoverCloseRef.current) clearTimeout(hoverCloseRef.current);
     setMenuOpen(false);
     setMegaMenuOpen(false);
+  };
+  const openMegaMenu = () => {
+    if (hoverCloseRef.current) clearTimeout(hoverCloseRef.current);
+    setMegaMenuOpen(true);
+  };
+  const closeMegaMenuSoon = () => {
+    if (hoverCloseRef.current) clearTimeout(hoverCloseRef.current);
+    hoverCloseRef.current = setTimeout(() => setMegaMenuOpen(false), 180);
   };
   const openSignup = () => {
     closeMenus();
@@ -410,7 +476,6 @@ export default function PublicHomepage() {
     <View style={styles.page}>
       <View style={styles.announcement}>
         <View style={styles.announcementInner}>
-          <Text style={styles.announcementDot}>✦</Text>
           <Text style={styles.announcementText}>
             Big plans for your next chapter? Start with one small win.
           </Text>
@@ -429,15 +494,17 @@ export default function PublicHomepage() {
           <BrandMark />
           {!isCompact ? (
             <View style={styles.desktopNav}>
-              <TouchableOpacity
+              <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: megaMenuOpen }}
+                onHoverIn={openMegaMenu}
+                onHoverOut={closeMegaMenuSoon}
                 onPress={() => setMegaMenuOpen((open) => !open)}
                 style={[styles.navTrigger, megaMenuOpen && styles.navTriggerActive]}
               >
                 <Text style={styles.navText}>Explore</Text>
                 <Text style={styles.navChevron}>{megaMenuOpen ? "⌃" : "⌄"}</Text>
-              </TouchableOpacity>
+              </Pressable>
               <TouchableOpacity onPress={() => goToPage("/learning")} style={styles.navLink}>
                 <Text style={styles.navText}>Learning</Text>
               </TouchableOpacity>
@@ -477,8 +544,28 @@ export default function PublicHomepage() {
           ) : null}
         </View>
         {megaMenuOpen && !isCompact ? (
-          <View style={styles.megaMenu}>
-            <View style={styles.megaMenuInner}>
+          <Pressable
+            accessible={false}
+            onHoverIn={openMegaMenu}
+            onHoverOut={closeMegaMenuSoon}
+            style={styles.megaMenu}
+          >
+            <Animated.View
+              style={[
+                styles.megaMenuInner,
+                {
+                  opacity: megaMenuEntrance,
+                  transform: [
+                    {
+                      translateY: megaMenuEntrance.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [-8, 0],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
               <View style={styles.megaMenuColumn}>
                 <Text style={styles.megaMenuHeading}>LEARN</Text>
                 <MenuLink
@@ -537,8 +624,8 @@ export default function PublicHomepage() {
                   <Text style={styles.megaMenuFeatureButtonText}>Start with Vera ↗</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
+            </Animated.View>
+          </Pressable>
         ) : null}
         {isCompact && menuOpen ? (
           <View style={styles.mobileMenu}>
@@ -578,16 +665,7 @@ export default function PublicHomepage() {
         ) : null}
       </View>
 
-      {megaMenuOpen && !isCompact ? (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Close explore menu"
-          onPress={() => setMegaMenuOpen(false)}
-          style={styles.megaMenuBackdrop}
-        />
-      ) : null}
-
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={styles.scrollContent} onScroll={megaMenuOpen ? closeMegaMenuSoon : undefined}>
         <View style={styles.hero}>
           <View style={[styles.heroInner, isMobile && styles.heroInnerMobile]}>
             <View style={[styles.heroCopy, isMobile && styles.heroCopyMobile]}>
@@ -620,11 +698,7 @@ export default function PublicHomepage() {
                   <Text style={styles.heroProofTitle}>Small steps count.</Text>
                   <Text style={styles.heroProofDetail}>Vera’s here for every one.</Text>
                 </View>
-                <View style={styles.heroProofStars}>
-                  <Text style={styles.heroProofStar}>✦</Text>
-                  <Text style={styles.heroProofStar}>✦</Text>
-                  <Text style={styles.heroProofStar}>✦</Text>
-                </View>
+                <Text style={styles.heroProofNote}>STEADY PROGRESS</Text>
               </View>
             </View>
 
@@ -649,7 +723,6 @@ export default function PublicHomepage() {
                   <Text style={styles.heroVeraTitle}>Hi, I’m Vera.</Text>
                   <Text style={styles.heroVeraDetail}>Let’s get you ready.</Text>
                 </View>
-                <Text style={styles.heroVeraSpark}>✦</Text>
               </View>
             </View>
           </View>
@@ -715,7 +788,7 @@ export default function PublicHomepage() {
                 ];
                 const category = course.tags.split(",")[0]?.trim() || course.level;
                 return (
-                  <View
+                  <HoverLift
                     key={course.id}
                     style={[styles.courseCard, isMobile && styles.courseCardMobile]}
                   >
@@ -732,7 +805,7 @@ export default function PublicHomepage() {
                       <View style={styles.courseMeta}>
                         <Text style={styles.courseLevel}>{course.level}</Text>
                         <Text style={styles.courseRating}>
-                          {course.ratings > 0 ? `★ ${course.ratings.toFixed(1)}` : "FANAVERA PREP"}
+                          {course.ratings > 0 ? `${course.ratings.toFixed(1)} rating` : "FANAVERA PREP"}
                         </Text>
                       </View>
                       <Text numberOfLines={2} style={styles.courseTitle}>{course.name}</Text>
@@ -752,7 +825,7 @@ export default function PublicHomepage() {
                         </TouchableOpacity>
                       </View>
                     </View>
-                  </View>
+                  </HoverLift>
                 );
               })}
             </View>
@@ -784,7 +857,7 @@ export default function PublicHomepage() {
                 style={styles.promoImage}
               />
               <View style={styles.promoImageBadge}>
-                <Text style={styles.promoImageBadgeText}>A FRESH START ✦</Text>
+                <Text style={styles.promoImageBadgeText}>A FRESH START</Text>
               </View>
             </View>
             <View style={styles.promoCopy}>
@@ -829,7 +902,7 @@ export default function PublicHomepage() {
           </View>
           <View style={[styles.serviceGrid, isMobile && styles.serviceGridMobile]}>
             {serviceCards.map((service) => (
-              <View key={service.title} style={styles.serviceCard}>
+              <HoverLift key={service.title} style={styles.serviceCard}>
                 <Image
                   accessibilityLabel={service.title}
                   resizeMode="cover"
@@ -849,7 +922,7 @@ export default function PublicHomepage() {
                     <Text style={styles.serviceLinkArrow}>↗</Text>
                   </TouchableOpacity>
                 </View>
-              </View>
+              </HoverLift>
             ))}
           </View>
         </View>
@@ -933,7 +1006,7 @@ export default function PublicHomepage() {
           ) : feed.offers.length ? (
             <View style={[styles.offerGrid, isMobile && styles.offerGridMobile]}>
               {feed.offers.slice(0, 3).map((offer, index) => (
-                <View
+                <HoverLift
                   key={offer.slug}
                   style={[
                     styles.offerCard,
@@ -941,7 +1014,7 @@ export default function PublicHomepage() {
                     isMobile && styles.offerCardMobile,
                   ]}
                 >
-                  <Text style={styles.offerMark}>{index === 0 ? "✦" : index === 1 ? "↗" : "01"}</Text>
+                  <Text style={styles.offerMark}>0{index + 1}</Text>
                   {offer.discountTag ? (
                     <Text style={styles.offerTag}>{offer.discountTag}</Text>
                   ) : null}
@@ -955,7 +1028,7 @@ export default function PublicHomepage() {
                     <Text style={styles.offerLinkText}>See offer details</Text>
                     <Text style={styles.offerLinkArrow}>↗</Text>
                   </TouchableOpacity>
-                </View>
+                </HoverLift>
               ))}
             </View>
           ) : (
@@ -991,7 +1064,7 @@ export default function PublicHomepage() {
             ) : feed.posts.length ? (
               <View style={[styles.blogGrid, isMobile && styles.blogGridMobile]}>
                 {feed.posts.slice(0, 3).map((post, index) => (
-                  <TouchableOpacity
+                  <HoverLift
                     accessibilityRole="button"
                     key={post.slug}
                     onPress={() => openInternal(`/blog/${encodeURIComponent(post.slug)}`)}
@@ -1016,7 +1089,7 @@ export default function PublicHomepage() {
                           : ""}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </HoverLift>
                 ))}
               </View>
             ) : (
@@ -1097,7 +1170,7 @@ export default function PublicHomepage() {
         <View style={styles.footer}>
           <View style={[styles.footerMain, isMobile && styles.footerMainMobile]}>
             <View style={styles.footerBrandBlock}>
-              <BrandMark />
+              <BrandMark inverse />
               <Text style={styles.footerDescription}>
                 Learning, careers, and useful next steps—with Vera in your corner.
               </Text>
@@ -1163,7 +1236,8 @@ export default function PublicHomepage() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: HomepagePalette) {
+  return StyleSheet.create({
   page: {
     backgroundColor: colors.cream,
     flex: 1,
@@ -1181,10 +1255,6 @@ const styles = StyleSheet.create({
     maxWidth: 1220,
     minHeight: 38,
     width: "100%",
-  },
-  announcementDot: {
-    color: colors.gold,
-    fontSize: 13,
   },
   announcementText: {
     color: "#F6F1FC",
@@ -1259,6 +1329,9 @@ const styles = StyleSheet.create({
   brandNameBase: {
     color: colors.ink,
   },
+  brandNameBaseInverse: {
+    color: colors.white,
+  },
   brandNameAccent: {
     color: colors.coral,
   },
@@ -1313,12 +1386,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   primaryButtonText: {
-    color: colors.ink,
+    color: colors.buttonText,
     fontSize: 13,
     fontWeight: "800",
   },
   primaryButtonArrow: {
-    color: colors.ink,
+    color: colors.buttonText,
     fontSize: 17,
     fontWeight: "800",
   },
@@ -1432,15 +1505,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "800",
   },
-  megaMenuBackdrop: {
-    backgroundColor: "rgba(36,26,58,0.28)",
-    bottom: 0,
-    left: 0,
-    position: "absolute",
-    right: 0,
-    top: 120,
-    zIndex: 4,
-  },
   mobileMenu: {
     backgroundColor: colors.white,
     borderTopColor: colors.line,
@@ -1499,7 +1563,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     backgroundColor: colors.white,
-    borderColor: "#E4DCF4",
+    borderColor: colors.line,
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
@@ -1529,7 +1593,7 @@ const styles = StyleSheet.create({
     color: colors.purple,
   },
   heroDetail: {
-    color: "#5E566E",
+    color: colors.muted,
     fontSize: 16,
     lineHeight: 26,
     marginTop: 16,
@@ -1578,13 +1642,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 3,
   },
-  heroProofStars: {
-    flexDirection: "row",
-    gap: 3,
-  },
-  heroProofStar: {
-    color: colors.gold,
-    fontSize: 16,
+  heroProofNote: {
+    color: colors.purpleLight,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.8,
   },
   heroVisual: {
     alignSelf: "stretch",
@@ -1670,14 +1732,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2,
   },
-  heroVeraSpark: {
-    color: colors.coral,
-    fontSize: 22,
-  },
   heroStats: {
     alignItems: "center",
     alignSelf: "center",
-    borderTopColor: "rgba(86,51,168,0.14)",
+    borderTopColor: colors.line,
     borderTopWidth: 1,
     flexDirection: "row",
     justifyContent: "center",
@@ -1708,7 +1766,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   heroStatDivider: {
-    backgroundColor: "rgba(86,51,168,0.2)",
+    backgroundColor: colors.line,
     height: 22,
     width: 1,
   },
@@ -1886,7 +1944,7 @@ const styles = StyleSheet.create({
   feedEmpty: {
     alignItems: "center",
     backgroundColor: colors.lavender,
-    borderColor: "#E0D7F2",
+    borderColor: colors.line,
     borderRadius: 17,
     borderWidth: 1,
     flexDirection: "row",
@@ -1931,7 +1989,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "center",
     backgroundColor: colors.white,
-    borderColor: "#F1DDA6",
+    borderColor: colors.line,
     borderRadius: 22,
     borderWidth: 1,
     flexDirection: "row",
@@ -2277,7 +2335,7 @@ const styles = StyleSheet.create({
   },
   offerCard: {
     backgroundColor: colors.goldPale,
-    borderColor: "#F4D783",
+    borderColor: colors.line,
     borderRadius: 18,
     borderWidth: 1,
     flex: 1,
@@ -2287,7 +2345,7 @@ const styles = StyleSheet.create({
   },
   offerCardPurple: {
     backgroundColor: colors.lavender,
-    borderColor: "#D8CDEE",
+    borderColor: colors.line,
   },
   offerCardMobile: {
     flex: 0,
@@ -2553,7 +2611,7 @@ const styles = StyleSheet.create({
     borderWidth: 4,
   },
   footer: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.purpleDark,
     paddingHorizontal: 28,
     paddingTop: 50,
   },
@@ -2633,7 +2691,7 @@ const styles = StyleSheet.create({
   feedError: {
     alignItems: "center",
     alignSelf: "center",
-    backgroundColor: "#FFF0EF",
+    backgroundColor: colors.coralPale,
     borderRadius: 12,
     flexDirection: "row",
     gap: 12,
@@ -2645,7 +2703,7 @@ const styles = StyleSheet.create({
     width: "calc(100% - 40px)",
   },
   feedErrorText: {
-    color: "#8E3028",
+    color: colors.purple,
     flex: 1,
     fontSize: 11,
   },
@@ -2662,7 +2720,7 @@ const styles = StyleSheet.create({
   },
   actionError: {
     alignSelf: "center",
-    backgroundColor: "#FFF0EF",
+    backgroundColor: colors.coralPale,
     borderRadius: 10,
     marginHorizontal: 20,
     marginTop: 10,
@@ -2671,7 +2729,15 @@ const styles = StyleSheet.create({
     width: "calc(100% - 40px)",
   },
   actionErrorText: {
-    color: "#8E3028",
+    color: colors.purple,
     fontSize: 11,
   },
-});
+  });
+}
+
+const lightStyles = createStyles(lightColors);
+const darkStyles = createStyles(darkColors);
+
+function useThemeStyles() {
+  return useColorScheme() === "dark" ? darkStyles : lightStyles;
+}
