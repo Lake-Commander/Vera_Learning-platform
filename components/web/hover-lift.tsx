@@ -1,6 +1,12 @@
 import { Animated, Pressable } from "react-native";
 import type { ReactNode } from "react";
-import type { AccessibilityRole, StyleProp, ViewStyle } from "react-native";
+import type {
+  AccessibilityRole,
+  AccessibilityState,
+  GestureResponderEvent,
+  StyleProp,
+  ViewStyle,
+} from "react-native";
 import { useRef, useState } from "react";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -12,15 +18,21 @@ export default function HoverLift({
   onPress,
   onHoverIn,
   onHoverOut,
+  accessibilityLabel,
+  accessibilityState,
   accessibilityRole,
+  disabled,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   hoverStyle?: StyleProp<ViewStyle>;
-  onPress?: () => void;
+  onPress?: (event: GestureResponderEvent) => void;
   onHoverIn?: () => void;
   onHoverOut?: () => void;
+  accessibilityLabel?: string;
+  accessibilityState?: AccessibilityState;
   accessibilityRole?: AccessibilityRole;
+  disabled?: boolean;
 }) {
   const translateY = useRef(new Animated.Value(0)).current;
   const [hovered, setHovered] = useState(false);
@@ -46,11 +58,19 @@ export default function HoverLift({
   return (
     <AnimatedPressable
       accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
       accessible={accessibilityRole !== undefined}
+      disabled={disabled}
       onHoverIn={handleHoverIn}
       onHoverOut={handleHoverOut}
       onPress={onPress}
-      style={[style, hovered && hoverStyle, { transform: [{ translateY }] }]}
+      style={[
+        style,
+        hovered && { opacity: 0.9 },
+        hovered && hoverStyle,
+        { transform: [{ translateY }] },
+      ]}
     >
       {children}
     </AnimatedPressable>

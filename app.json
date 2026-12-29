@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#6139B7"
+        "backgroundColor": "#5B43CF"
       }
     },
     "web": {

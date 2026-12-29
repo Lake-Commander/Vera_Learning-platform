@@ -9,10 +9,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   useColorScheme,
   useWindowDimensions,
   View,
+  type StyleProp,
+  type TouchableOpacityProps,
+  type ViewStyle,
 } from "react-native";
 import HoverLift from "@/components/web/hover-lift";
 import type { ComponentRef } from "react";
@@ -83,6 +85,10 @@ const darkColors: typeof lightColors = {
 
 type ThemePalette = typeof lightColors;
 const colors = lightColors;
+const brandImages = {
+  logo: require("../../assets/brand/fanavera-logo.png"),
+  logoWhite: require("../../assets/brand/fanavera-logo-white.png"),
+};
 const pageCopy: Record<
   MarketingPageKind,
   {
@@ -233,15 +239,48 @@ function themedSurface(value: string, palette: ThemePalette) {
 
 function BrandWordmark({ inverse = false }: { inverse?: boolean }) {
   const styles = useThemeStyles();
+  const dark = useColorScheme() === "dark";
   return (
-    <View style={styles.brand}>
-      <Text accessibilityLabel="Fanavera" style={styles.brandWord}>
-        <Text style={styles.brandF}>F</Text>
-        <Text style={[styles.brandFan, inverse && styles.brandFanInverse]}>an</Text>
-        <Text style={styles.brandVera}>avera</Text>
-      </Text>
-      <View style={styles.brandDot} />
-    </View>
+    <Image
+      accessibilityLabel="Fanavera"
+      resizeMode="contain"
+      source={inverse || dark ? brandImages.logoWhite : brandImages.logo}
+      style={styles.brandImage}
+    />
+  );
+}
+
+function TouchableOpacity({
+  accessibilityLabel,
+  accessibilityRole,
+  accessibilityState,
+  children,
+  disabled,
+  onPress,
+  onHoverIn,
+  style,
+}: Omit<Pick<
+  TouchableOpacityProps,
+  | "accessibilityLabel"
+  | "accessibilityRole"
+  | "accessibilityState"
+  | "children"
+  | "disabled"
+  | "onPress"
+  | "style"
+>, "style"> & { onHoverIn?: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <HoverLift
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole ?? "button"}
+      accessibilityState={accessibilityState}
+      disabled={disabled}
+      onHoverIn={onHoverIn}
+      onPress={onPress}
+      style={style}
+    >
+      {children}
+    </HoverLift>
   );
 }
 
@@ -535,13 +574,7 @@ function createStyles(colors: ThemePalette) {
   header: { backgroundColor: colors.white, borderBottomColor: colors.line, borderBottomWidth: 1 },
   headerInner: { alignItems: "center", alignSelf: "center", flexDirection: "row", justifyContent: "space-between", maxWidth: 1280, minHeight: 82, paddingHorizontal: 28, width: "100%" },
   headerInnerMobile: { paddingHorizontal: 18 },
-  brand: { alignItems: "center", paddingBottom: 4, position: "relative" },
-  brandF: { color: colors.purple, fontFamily: "Raleway_800ExtraBold", fontSize: 27, letterSpacing: -1.7 },
-  brandDot: { backgroundColor: colors.purple, borderRadius: 2, bottom: 0, height: 4, left: 6, position: "absolute", width: 4 },
-  brandWord: { fontFamily: "Raleway_800ExtraBold", fontSize: 24, letterSpacing: -1.2, lineHeight: 34 },
-  brandFan: { color: colors.ink },
-  brandFanInverse: { color: colors.white },
-  brandVera: { color: colors.brandAccent },
+  brandImage: { height: 53, width: 176 },
   nav: { alignItems: "center", flexDirection: "row", gap: 8 },
   navLink: { borderRadius: 18, paddingHorizontal: 10, paddingVertical: 10 },
   navLinkHover: { backgroundColor: colors.lilac },

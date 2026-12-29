@@ -12,13 +12,14 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   useColorScheme,
   useWindowDimensions,
   View,
   type ImageSourcePropType,
   type ImageStyle,
   type StyleProp,
+  type TouchableOpacityProps,
+  type ViewStyle,
 } from "react-native";
 import HoverLift from "@/components/web/hover-lift";
 import { apiRequest } from "@/utils/api";
@@ -77,6 +78,10 @@ const images = {
   digital: require("../../assets/homepage/digital-learning.jpg"),
   blog: require("../../assets/homepage/blog-notes.jpg"),
   vera: require("../../assets/homepage/vera-professional.png"),
+  logo: require("../../assets/brand/fanavera-logo.png"),
+  logoWhite: require("../../assets/brand/fanavera-logo-white.png"),
+  icon: require("../../assets/brand/fanavera-icon.png"),
+  iconWhite: require("../../assets/brand/fanavera-icon-white.png"),
 };
 
 type HomepageCourse = {
@@ -164,6 +169,24 @@ const serviceCards = [
   },
 ] as const;
 
+const productHighlights = [
+  {
+    number: "01",
+    title: "Choose your learning path",
+    detail: "Browse focused courses for exams, careers, and professional goals.",
+  },
+  {
+    number: "02",
+    title: "Learn in one connected space",
+    detail: "Keep lessons, practice, and your next steps together.",
+  },
+  {
+    number: "03",
+    title: "See the progress you are making",
+    detail: "Stay on track with a clear view of your learning journey.",
+  },
+];
+
 const faqs = [
   {
     question: "What can I learn with Fanavera Prep?",
@@ -219,15 +242,48 @@ function VeraAvatar({
 
 function BrandMark({ inverse = false }: { inverse?: boolean }) {
   const styles = useThemeStyles();
+  const dark = useColorScheme() === "dark";
   return (
-    <View style={styles.brand}>
-      <Text accessibilityLabel="Fanavera" style={styles.brandName}>
-        <Text style={styles.brandNameF}>F</Text>
-        <Text style={[styles.brandNameBase, inverse && styles.brandNameBaseInverse]}>an</Text>
-        <Text style={styles.brandNameAccent}>avera</Text>
-      </Text>
-      <View style={styles.brandNameDot} />
-    </View>
+    <Image
+      accessibilityLabel="Fanavera"
+      resizeMode="contain"
+      source={inverse || dark ? images.logoWhite : images.logo}
+      style={styles.brandImage}
+    />
+  );
+}
+
+function TouchableOpacity({
+  accessibilityLabel,
+  accessibilityRole,
+  accessibilityState,
+  children,
+  disabled,
+  onPress,
+  onHoverIn,
+  style,
+}: Omit<Pick<
+  TouchableOpacityProps,
+  | "accessibilityLabel"
+  | "accessibilityRole"
+  | "accessibilityState"
+  | "children"
+  | "disabled"
+  | "onPress"
+  | "style"
+>, "style"> & { onHoverIn?: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <HoverLift
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole ?? "button"}
+      accessibilityState={accessibilityState}
+      disabled={disabled}
+      onHoverIn={onHoverIn}
+      onPress={onPress}
+      style={style}
+    >
+      {children}
+    </HoverLift>
   );
 }
 
@@ -260,16 +316,19 @@ function MenuLink({
   title,
   detail,
   onPress,
+  onHoverIn,
 }: {
   title: string;
   detail: string;
   onPress: () => void;
+  onHoverIn: () => void;
 }) {
   const styles = useThemeStyles();
   return (
     <HoverLift
       accessibilityRole="button"
       hoverStyle={styles.menuLinkHover}
+      onHoverIn={onHoverIn}
       onPress={onPress}
       style={styles.menuLink}
     >
@@ -528,6 +587,14 @@ export default function PublicHomepage() {
               <HoverLift
                 accessibilityRole="button"
                 hoverStyle={styles.navLinkHover}
+                onPress={openLogin}
+                style={styles.navLink}
+              >
+                <Text style={styles.navText}>LMS</Text>
+              </HoverLift>
+              <HoverLift
+                accessibilityRole="button"
+                hoverStyle={styles.navLinkHover}
                 onPress={() => goToPage("/careers")}
                 style={styles.navLink}
               >
@@ -614,11 +681,13 @@ export default function PublicHomepage() {
                   title="Course catalogue"
                   detail="Exam, English, professional, and tech prep."
                   onPress={() => goToPage("/learning")}
+                  onHoverIn={openMegaMenu}
                 />
                 <MenuLink
                   title="Current offers"
                   detail="See active course and product offers."
                   onPress={() => goToPage("/pricing")}
+                  onHoverIn={openMegaMenu}
                 />
               </View>
               <View style={styles.megaMenuColumn}>
@@ -627,11 +696,13 @@ export default function PublicHomepage() {
                   title="Open opportunities"
                   detail="Browse the latest career listings."
                   onPress={() => goToPage("/careers")}
+                  onHoverIn={openMegaMenu}
                 />
                 <MenuLink
                   title="Resume & interview tools"
                   detail="Get ready to take your next step."
                   onPress={() => goToPage("/services")}
+                  onHoverIn={openMegaMenu}
                 />
               </View>
               <View style={styles.megaMenuColumn}>
@@ -640,16 +711,19 @@ export default function PublicHomepage() {
                   title="Learning insights"
                   detail="Ideas and advice from the Fanavera blog."
                   onPress={() => openInternal("/blog")}
+                  onHoverIn={openMegaMenu}
                 />
                 <MenuLink
                   title="Frequently asked questions"
                   detail="Answers about learning with Fanavera."
                   onPress={() => goToPage("/faq")}
+                  onHoverIn={openMegaMenu}
                 />
                 <MenuLink
                   title="About Fanavera"
                   detail="Our approach to learning and progress."
                   onPress={() => goToPage("/about")}
+                  onHoverIn={openMegaMenu}
                 />
               </View>
               <View style={styles.megaMenuFeature}>
@@ -660,6 +734,7 @@ export default function PublicHomepage() {
                 </Text>
                 <TouchableOpacity
                   accessibilityRole="button"
+                  onHoverIn={openMegaMenu}
                   onPress={openSignup}
                   style={styles.megaMenuFeatureButton}
                 >
@@ -671,6 +746,9 @@ export default function PublicHomepage() {
         ) : null}
         {isCompact && menuOpen ? (
           <View style={styles.mobileMenu}>
+            <TouchableOpacity onPress={openLogin} style={styles.mobileMenuLink}>
+              <Text style={styles.mobileMenuLinkText}>Open the LMS</Text>
+            </TouchableOpacity>
             <TouchableOpacity onPress={() => goToPage("/learning")} style={styles.mobileMenuLink}>
               <Text style={styles.mobileMenuLinkText}>Learning</Text>
             </TouchableOpacity>
@@ -782,6 +860,114 @@ export default function PublicHomepage() {
             <View style={styles.heroStat}>
               <Text style={styles.heroStatNumber}>03</Text>
               <Text style={styles.heroStatText}>Make your next move</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.productSection}>
+          <View style={[styles.productInner, isMobile && styles.productInnerMobile]}>
+            <View style={styles.productCopy}>
+              <Text style={styles.productEyebrow}>THE FANAVERA LMS</Text>
+              <Text style={[styles.productTitle, isMobile && styles.productTitleMobile]}>
+                Your learning, all in one place.
+              </Text>
+              <Text style={styles.productDetail}>
+                Discover a course, build a steady study rhythm, and keep your progress
+                moving in a learning space made for your goals.
+              </Text>
+              <View style={styles.productHighlights}>
+                {productHighlights.map((item) => (
+                  <View key={item.number} style={styles.productHighlight}>
+                    <Text style={styles.productHighlightNumber}>{item.number}</Text>
+                    <View style={styles.productHighlightCopy}>
+                      <Text style={styles.productHighlightTitle}>{item.title}</Text>
+                      <Text style={styles.productHighlightDetail}>{item.detail}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+              <View style={[styles.productActions, isMobile && styles.productActionsMobile]}>
+                <PrimaryButton onPress={openLogin}>
+                  <Text style={styles.primaryButtonText}>Open the LMS</Text>
+                  <Text style={styles.primaryButtonArrow}>↗</Text>
+                </PrimaryButton>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => goToPage("/learning")}
+                  style={styles.productSecondaryButton}
+                >
+                  <Text style={styles.productSecondaryButtonText}>Browse courses</Text>
+                  <Text style={styles.productSecondaryButtonArrow}>↗</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View
+              style={[
+                styles.productPreviewFrame,
+                isMobile && styles.productPreviewFrameMobile,
+              ]}
+            >
+              <View style={styles.productPreviewTop}>
+                <View style={styles.productPreviewBrand}>
+                  <View style={styles.productPreviewIcon}>
+                    <Image source={images.iconWhite} style={styles.productPreviewIconImage} />
+                  </View>
+                  <Text style={styles.productPreviewBrandText}>Fanavera LMS</Text>
+                </View>
+                <Text style={styles.productPreviewBadge}>SAMPLE WORKSPACE</Text>
+              </View>
+              <View style={styles.productDashboard}>
+                <View style={styles.productSidebar}>
+                  <Text style={styles.productSidebarLabel}>YOUR SPACE</Text>
+                  <View style={styles.productSidebarActive}>
+                    <View style={styles.productSidebarActiveDot} />
+                    <Text style={styles.productSidebarActiveText}>Overview</Text>
+                  </View>
+                  <Text style={styles.productSidebarItem}>My courses</Text>
+                  <Text style={styles.productSidebarItem}>Practice</Text>
+                  <Text style={styles.productSidebarItem}>Study plan</Text>
+                </View>
+                <View style={styles.productDashboardMain}>
+                  <Text style={styles.productDashboardEyebrow}>YOUR LEARNING</Text>
+                  <Text style={styles.productDashboardTitle}>Keep going, you’re on track.</Text>
+                  <View style={styles.productDashboardStats}>
+                    <View style={styles.productDashboardStat}>
+                      <Text style={styles.productDashboardStatValue}>03</Text>
+                      <Text style={styles.productDashboardStatLabel}>Active courses</Text>
+                    </View>
+                    <View style={styles.productDashboardStat}>
+                      <Text style={styles.productDashboardStatValue}>04</Text>
+                      <Text style={styles.productDashboardStatLabel}>Study days</Text>
+                    </View>
+                  </View>
+                  <View style={styles.productCourseCard}>
+                    <Image
+                      accessibilityLabel="Learning materials"
+                      source={images.digital}
+                      resizeMode="cover"
+                      style={styles.productCourseImage}
+                    />
+                    <View style={styles.productCourseCopy}>
+                      <Text style={styles.productCourseEyebrow}>CONTINUE LEARNING</Text>
+                      <Text style={styles.productCourseTitle}>Build your next skill</Text>
+                      <Text style={styles.productCourseMeta}>Module 4 · 8 lessons</Text>
+                      <View style={styles.productProgressTrack}>
+                        <View style={styles.productProgressFill} />
+                      </View>
+                    </View>
+                  </View>
+                  <View style={styles.productReminder}>
+                    <VeraAvatar size={34} />
+                    <View style={styles.productReminderCopy}>
+                      <Text style={styles.productReminderTitle}>A gentle nudge from Vera</Text>
+                      <Text style={styles.productReminderDetail}>
+                        Your next study session is ready when you are.
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
             </View>
           </View>
         </View>
@@ -1091,7 +1277,7 @@ export default function PublicHomepage() {
 
         <View style={[styles.blogSection, isMobile && styles.blogSectionMobile]} nativeID="blog">
           <View style={[styles.blogInner, isMobile && styles.blogInnerMobile]}>
-            <View style={styles.blogHeader}>
+            <View style={[styles.blogHeader, isMobile && styles.blogHeaderMobile]}>
               <SectionHeading
                 eyebrow="FROM THE FANAVERA BLOG"
                 title="A few good ideas for your next step."
@@ -1339,45 +1525,14 @@ function createStyles(colors: HomepagePalette) {
   headerInnerCompact: {
     paddingHorizontal: 20,
   },
-  brand: {
-    alignItems: "center",
-    position: "relative",
-    paddingBottom: 4,
-  },
-  brandName: {
-    fontFamily: "Raleway_800ExtraBold",
-    fontSize: 24,
-    letterSpacing: -1.2,
-    lineHeight: 34,
-  },
-  brandNameF: {
-    color: colors.purple,
-    fontFamily: "Raleway_800ExtraBold",
-    fontSize: 27,
-    letterSpacing: -1.7,
-  },
-  brandNameDot: {
-    backgroundColor: colors.purple,
-    borderRadius: 2,
-    bottom: 0,
-    height: 4,
-    left: 6,
-    position: "absolute",
-    width: 4,
+  brandImage: {
+    height: 53,
+    width: 176,
   },
   veraAvatar: {
     backgroundColor: colors.lavender,
     borderColor: colors.white,
     borderWidth: 2,
-  },
-  brandNameBase: {
-    color: colors.ink,
-  },
-  brandNameBaseInverse: {
-    color: colors.white,
-  },
-  brandNameAccent: {
-    color: colors.brandAccent,
   },
   desktopNav: {
     alignItems: "center",
@@ -1828,6 +1983,330 @@ function createStyles(colors: HomepagePalette) {
     backgroundColor: colors.line,
     height: 22,
     width: 1,
+  },
+  productSection: {
+    backgroundColor: colors.purpleDark,
+    paddingHorizontal: 28,
+    paddingVertical: 68,
+  },
+  productInner: {
+    alignItems: "center",
+    alignSelf: "center",
+    flexDirection: "row",
+    gap: 48,
+    maxWidth: 1224,
+    width: "100%",
+  },
+  productInnerMobile: {
+    alignItems: "stretch",
+    flexDirection: "column",
+    gap: 34,
+  },
+  productCopy: {
+    flex: 1,
+    maxWidth: 480,
+  },
+  productEyebrow: {
+    color: colors.brandAccent,
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  productTitle: {
+    color: "#FFFFFF",
+    fontFamily: "Raleway_800ExtraBold",
+    fontSize: 38,
+    lineHeight: 46,
+    marginTop: 13,
+  },
+  productTitleMobile: {
+    fontSize: 31,
+    lineHeight: 37,
+  },
+  productDetail: {
+    color: "#D6D0E0",
+    fontSize: 14,
+    lineHeight: 23,
+    marginTop: 13,
+    maxWidth: 440,
+  },
+  productHighlights: {
+    gap: 15,
+    marginTop: 25,
+  },
+  productHighlight: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: 13,
+  },
+  productHighlightNumber: {
+    color: colors.brandAccent,
+    fontFamily: "Raleway_700Bold",
+    fontSize: 12,
+    marginTop: 1,
+    width: 24,
+  },
+  productHighlightCopy: {
+    flex: 1,
+  },
+  productHighlightTitle: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  productHighlightDetail: {
+    color: "#BDB6CA",
+    fontSize: 11,
+    lineHeight: 17,
+    marginTop: 3,
+  },
+  productActions: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 11,
+    marginTop: 27,
+  },
+  productActionsMobile: {
+    alignItems: "stretch",
+    flexDirection: "column",
+  },
+  productSecondaryButton: {
+    alignItems: "center",
+    borderColor: "#80749E",
+    borderRadius: 24,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    minHeight: 46,
+    paddingHorizontal: 16,
+  },
+  productSecondaryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  productSecondaryButtonArrow: {
+    color: colors.brandAccent,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  productPreviewFrame: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "rgba(255,255,255,0.22)",
+    borderRadius: 23,
+    borderWidth: 1,
+    flex: 1.15,
+    maxWidth: 620,
+    minWidth: 0,
+    padding: 18,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.25,
+    shadowRadius: 28,
+  },
+  productPreviewFrameMobile: {
+    flex: 0,
+    maxWidth: undefined,
+    width: "100%",
+  },
+  productPreviewTop: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 15,
+  },
+  productPreviewBrand: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+  },
+  productPreviewIcon: {
+    alignItems: "center",
+    backgroundColor: colors.purple,
+    borderRadius: 8,
+    height: 27,
+    justifyContent: "center",
+    width: 27,
+  },
+  productPreviewIconImage: {
+    height: 20,
+    width: 20,
+  },
+  productPreviewBrandText: {
+    color: "#171717",
+    fontFamily: "Raleway_700Bold",
+    fontSize: 13,
+  },
+  productPreviewBadge: {
+    color: "#6E61A1",
+    fontSize: 8,
+    fontWeight: "900",
+    letterSpacing: 0.7,
+  },
+  productDashboard: {
+    backgroundColor: "#F7F6FA",
+    borderRadius: 15,
+    flexDirection: "row",
+    gap: 13,
+    padding: 12,
+  },
+  productSidebar: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 11,
+    gap: 12,
+    padding: 10,
+    width: 104,
+  },
+  productSidebarLabel: {
+    color: "#8C8998",
+    fontSize: 7,
+    fontWeight: "900",
+    letterSpacing: 0.8,
+    marginBottom: 3,
+  },
+  productSidebarActive: {
+    alignItems: "center",
+    backgroundColor: "#EEEAFE",
+    borderRadius: 7,
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 7,
+  },
+  productSidebarActiveDot: {
+    backgroundColor: colors.purple,
+    borderRadius: 3,
+    height: 5,
+    width: 5,
+  },
+  productSidebarActiveText: {
+    color: "#4F3BB6",
+    fontSize: 8,
+    fontWeight: "800",
+  },
+  productSidebarItem: {
+    color: "#6F6C79",
+    fontSize: 8,
+    paddingHorizontal: 7,
+  },
+  productDashboardMain: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: 3,
+  },
+  productDashboardEyebrow: {
+    color: "#7669A8",
+    fontSize: 7,
+    fontWeight: "900",
+    letterSpacing: 0.8,
+  },
+  productDashboardTitle: {
+    color: "#171717",
+    fontFamily: "Raleway_700Bold",
+    fontSize: 15,
+    lineHeight: 19,
+    marginTop: 5,
+  },
+  productDashboardStats: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 12,
+  },
+  productDashboardStat: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "#EBE9F1",
+    borderRadius: 8,
+    borderWidth: 1,
+    flex: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+  },
+  productDashboardStatValue: {
+    color: "#4F3BB6",
+    fontFamily: "Raleway_800ExtraBold",
+    fontSize: 16,
+  },
+  productDashboardStatLabel: {
+    color: "#777482",
+    fontSize: 7,
+    marginTop: 2,
+  },
+  productCourseCard: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderColor: "#EBE9F1",
+    borderRadius: 9,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 9,
+    marginTop: 9,
+    padding: 8,
+  },
+  productCourseImage: {
+    borderRadius: 6,
+    height: 54,
+    width: 50,
+  },
+  productCourseCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  productCourseEyebrow: {
+    color: "#7669A8",
+    fontSize: 6,
+    fontWeight: "900",
+    letterSpacing: 0.5,
+  },
+  productCourseTitle: {
+    color: "#24222A",
+    fontFamily: "Raleway_700Bold",
+    fontSize: 9,
+    marginTop: 3,
+  },
+  productCourseMeta: {
+    color: "#777482",
+    fontSize: 7,
+    marginTop: 2,
+  },
+  productProgressTrack: {
+    backgroundColor: "#E8E5F0",
+    borderRadius: 4,
+    height: 4,
+    marginTop: 6,
+    overflow: "hidden",
+    width: "100%",
+  },
+  productProgressFill: {
+    backgroundColor: colors.purple,
+    borderRadius: 4,
+    height: "100%",
+    width: "68%",
+  },
+  productReminder: {
+    alignItems: "center",
+    backgroundColor: "#EEEAFE",
+    borderRadius: 9,
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 9,
+    padding: 8,
+  },
+  productReminderCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  productReminderTitle: {
+    color: "#3E337A",
+    fontSize: 8,
+    fontWeight: "800",
+  },
+  productReminderDetail: {
+    color: "#625B7E",
+    fontSize: 7,
+    lineHeight: 11,
+    marginTop: 2,
   },
   section: {
     alignSelf: "center",
@@ -2479,6 +2958,10 @@ function createStyles(colors: HomepagePalette) {
     alignItems: "flex-end",
     flexDirection: "row",
     justifyContent: "space-between",
+  },
+  blogHeaderMobile: {
+    alignItems: "stretch",
+    flexDirection: "column",
   },
   blogAllLink: {
     marginBottom: 25,
