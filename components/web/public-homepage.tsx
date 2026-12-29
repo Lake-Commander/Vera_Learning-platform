@@ -1,4 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold } from "@expo-google-fonts/nunito";
+import { Raleway_700Bold, Raleway_800ExtraBold } from "@expo-google-fonts/raleway";
+import { useFonts } from "expo-font";
 import { router } from "expo-router";
 import * as Linking from "expo-linking";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -29,7 +32,12 @@ const colors = {
   line: "#E8E2EF",
   lavender: "#F0EBFA",
   coral: "#F27F70",
+  coralPale: "#FFF0EB",
   green: "#DDF2E6",
+  blue: "#3A78B7",
+  bluePale: "#E8F3FF",
+  mint: "#DDF4EE",
+  pink: "#F8E8F2",
 };
 
 const images = {
@@ -106,7 +114,7 @@ const serviceCards = [
     detail: "Practice and lessons for JAMB, WAEC, professional exams, English, and tech.",
     image: images.classroom,
     action: "Browse courses",
-    section: "courses",
+    route: "/learning",
   },
   {
     eyebrow: "CAREER TOOLKIT",
@@ -114,7 +122,7 @@ const serviceCards = [
     detail: "Put your experience into a clear resume and keep your next move in view.",
     image: images.digital,
     action: "Build a resume",
-    route: "/resume",
+    route: "/services",
   },
   {
     eyebrow: "PRACTICE ROOM",
@@ -122,7 +130,7 @@ const serviceCards = [
     detail: "Try a mock interview and get comfortable talking about what you can do.",
     image: images.career,
     action: "Try an interview",
-    route: "/interviews",
+    route: "/services",
   },
 ] as const;
 
@@ -181,11 +189,14 @@ function VeraAvatar({
 function BrandMark() {
   return (
     <View style={styles.brand}>
-      <VeraAvatar size={38} accessibilityLabel="Vera" />
-      <View>
-        <Text style={styles.brandName}>FANAVERA</Text>
-        <Text style={styles.brandCaption}>PREP WITH VERA</Text>
+      <View style={styles.brandGlyph}>
+        <Text style={styles.brandGlyphLetter}>F</Text>
+        <View style={styles.brandGlyphDot} />
       </View>
+      <Text style={styles.brandName}>
+        <Text style={styles.brandNameBase}>an</Text>
+        <Text style={styles.brandNameAccent}>avera</Text>
+      </Text>
     </View>
   );
 }
@@ -301,6 +312,13 @@ function PrimaryButton({
 }
 
 export default function PublicHomepage() {
+  const [fontsLoaded] = useFonts({
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Raleway_700Bold,
+    Raleway_800ExtraBold,
+  });
   const { width } = useWindowDimensions();
   const isMobile = width < 760;
   const isCompact = width < 1080;
@@ -379,10 +397,14 @@ export default function PublicHomepage() {
       setActionError("That application link could not be opened. Please try again.");
     });
   };
-  const goToSection = (section: string) => {
+  const goToPage = (
+    path: "/learning" | "/careers" | "/services" | "/pricing" | "/community" | "/about" | "/faq"
+  ) => {
     closeMenus();
-    document.getElementById(section)?.scrollIntoView({ behavior: "smooth" });
+    router.push(path);
   };
+
+  if (!fontsLoaded) return null;
 
   return (
     <View style={styles.page}>
@@ -416,16 +438,19 @@ export default function PublicHomepage() {
                 <Text style={styles.navText}>Explore</Text>
                 <Text style={styles.navChevron}>{megaMenuOpen ? "⌃" : "⌄"}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("courses")} style={styles.navLink}>
-                <Text style={styles.navText}>Courses</Text>
+              <TouchableOpacity onPress={() => goToPage("/learning")} style={styles.navLink}>
+                <Text style={styles.navText}>Learning</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("career")} style={styles.navLink}>
+              <TouchableOpacity onPress={() => goToPage("/careers")} style={styles.navLink}>
                 <Text style={styles.navText}>Careers</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("services")} style={styles.navLink}>
-                <Text style={styles.navText}>Services</Text>
+              <TouchableOpacity onPress={() => goToPage("/community")} style={styles.navLink}>
+                <Text style={styles.navText}>Community</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("blog")} style={styles.navLink}>
+              <TouchableOpacity onPress={() => goToPage("/pricing")} style={styles.navLink}>
+                <Text style={styles.navText}>Pricing</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => openInternal("/blog")} style={styles.navLink}>
                 <Text style={styles.navText}>Blog</Text>
               </TouchableOpacity>
             </View>
@@ -459,12 +484,12 @@ export default function PublicHomepage() {
                 <MenuLink
                   title="Course catalogue"
                   detail="Exam, English, professional, and tech prep."
-                  onPress={() => goToSection("courses")}
+                  onPress={() => goToPage("/learning")}
                 />
                 <MenuLink
                   title="Current offers"
                   detail="See active course and product offers."
-                  onPress={() => goToSection("offers")}
+                  onPress={() => goToPage("/pricing")}
                 />
               </View>
               <View style={styles.megaMenuColumn}>
@@ -472,12 +497,12 @@ export default function PublicHomepage() {
                 <MenuLink
                   title="Open opportunities"
                   detail="Browse the latest career listings."
-                  onPress={() => goToSection("career")}
+                  onPress={() => goToPage("/careers")}
                 />
                 <MenuLink
                   title="Resume & interview tools"
                   detail="Get ready to take your next step."
-                  onPress={() => goToSection("services")}
+                  onPress={() => goToPage("/services")}
                 />
               </View>
               <View style={styles.megaMenuColumn}>
@@ -485,12 +510,17 @@ export default function PublicHomepage() {
                 <MenuLink
                   title="Learning insights"
                   detail="Ideas and advice from the Fanavera blog."
-                  onPress={() => goToSection("blog")}
+                  onPress={() => openInternal("/blog")}
                 />
                 <MenuLink
                   title="Frequently asked questions"
                   detail="Answers about learning with Fanavera."
-                  onPress={() => goToSection("faq")}
+                  onPress={() => goToPage("/faq")}
+                />
+                <MenuLink
+                  title="About Fanavera"
+                  detail="Our approach to learning and progress."
+                  onPress={() => goToPage("/about")}
                 />
               </View>
               <View style={styles.megaMenuFeature}>
@@ -512,23 +542,29 @@ export default function PublicHomepage() {
         ) : null}
         {isCompact && menuOpen ? (
           <View style={styles.mobileMenu}>
-            <TouchableOpacity onPress={() => goToSection("courses")} style={styles.mobileMenuLink}>
-              <Text style={styles.mobileMenuLinkText}>Courses</Text>
+            <TouchableOpacity onPress={() => goToPage("/learning")} style={styles.mobileMenuLink}>
+              <Text style={styles.mobileMenuLinkText}>Learning</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => goToSection("career")} style={styles.mobileMenuLink}>
+            <TouchableOpacity onPress={() => goToPage("/careers")} style={styles.mobileMenuLink}>
               <Text style={styles.mobileMenuLinkText}>Careers</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => goToSection("services")} style={styles.mobileMenuLink}>
+            <TouchableOpacity onPress={() => goToPage("/community")} style={styles.mobileMenuLink}>
+              <Text style={styles.mobileMenuLinkText}>Community</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => goToPage("/services")} style={styles.mobileMenuLink}>
               <Text style={styles.mobileMenuLinkText}>Services</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => goToSection("offers")} style={styles.mobileMenuLink}>
-              <Text style={styles.mobileMenuLinkText}>Products & offers</Text>
+            <TouchableOpacity onPress={() => goToPage("/pricing")} style={styles.mobileMenuLink}>
+              <Text style={styles.mobileMenuLinkText}>Pricing</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => goToSection("blog")} style={styles.mobileMenuLink}>
+            <TouchableOpacity onPress={() => openInternal("/blog")} style={styles.mobileMenuLink}>
               <Text style={styles.mobileMenuLinkText}>Blog</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => goToSection("faq")} style={styles.mobileMenuLink}>
+            <TouchableOpacity onPress={() => goToPage("/faq")} style={styles.mobileMenuLink}>
               <Text style={styles.mobileMenuLinkText}>FAQs</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => goToPage("/about")} style={styles.mobileMenuLink}>
+              <Text style={styles.mobileMenuLinkText}>About Fanavera</Text>
             </TouchableOpacity>
             <View style={styles.mobileMenuActions}>
               <TouchableOpacity onPress={openLogin} style={styles.navLink}>
@@ -556,7 +592,6 @@ export default function PublicHomepage() {
           <View style={[styles.heroInner, isMobile && styles.heroInnerMobile]}>
             <View style={[styles.heroCopy, isMobile && styles.heroCopyMobile]}>
               <View style={styles.heroEyebrow}>
-                <View style={styles.eyebrowMark} />
                 <Text style={styles.heroEyebrowText}>FANAVERA PREP · YOUR NEXT CHAPTER</Text>
               </View>
               <Text style={[styles.heroTitle, isMobile && styles.heroTitleMobile]}>
@@ -567,13 +602,13 @@ export default function PublicHomepage() {
                 one place, with Vera helping you take the next step.
               </Text>
               <View style={[styles.heroActions, isMobile && styles.heroActionsMobile]}>
-                <PrimaryButton onPress={() => goToSection("courses")}>
+                <PrimaryButton onPress={() => goToPage("/learning")}>
                   <Text style={styles.primaryButtonText}>Explore courses</Text>
                   <Text style={styles.primaryButtonArrow}>↗</Text>
                 </PrimaryButton>
                 <TouchableOpacity
                   accessibilityRole="button"
-                  onPress={() => goToSection("services")}
+                  onPress={() => goToPage("/services")}
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>See our services</Text>
@@ -710,7 +745,7 @@ export default function PublicHomepage() {
                         </Text>
                         <TouchableOpacity
                           accessibilityRole="button"
-                          onPress={openSignup}
+                          onPress={() => goToPage("/learning")}
                           style={styles.courseLink}
                         >
                           <Text style={styles.courseLinkText}>View course ↗</Text>
@@ -761,7 +796,7 @@ export default function PublicHomepage() {
               </Text>
               <TouchableOpacity
                 accessibilityRole="button"
-                onPress={() => goToSection("services")}
+                onPress={() => goToPage("/services")}
                 style={styles.promoLink}
               >
                 <Text style={styles.promoLinkText}>See what you can do with Fanavera</Text>
@@ -786,7 +821,7 @@ export default function PublicHomepage() {
             />
             <TouchableOpacity
               accessibilityRole="button"
-              onPress={() => goToSection("career")}
+              onPress={() => goToPage("/careers")}
               style={styles.servicesHeadingLink}
             >
               <Text style={styles.servicesHeadingLinkText}>Explore career support ↗</Text>
@@ -807,11 +842,7 @@ export default function PublicHomepage() {
                   <Text style={styles.serviceDetail}>{service.detail}</Text>
                   <TouchableOpacity
                     accessibilityRole="button"
-                    onPress={() =>
-                      "section" in service
-                        ? goToSection(service.section)
-                        : openInternal(service.route)
-                    }
+                    onPress={() => goToPage(service.route)}
                     style={styles.serviceLink}
                   >
                     <Text style={styles.serviceLinkText}>{service.action}</Text>
@@ -878,7 +909,7 @@ export default function PublicHomepage() {
                   </Text>
                   <TouchableOpacity
                     accessibilityRole="button"
-                    onPress={() => goToSection("services")}
+                    onPress={() => goToPage("/services")}
                     style={styles.jobFeedEmptyLink}
                   >
                     <Text style={styles.jobFeedEmptyLinkText}>Explore career tools ↗</Text>
@@ -891,9 +922,9 @@ export default function PublicHomepage() {
 
         <View style={[styles.section, styles.offersSection]} nativeID="offers">
           <SectionHeading
-            eyebrow="GOOD THINGS IN THE WORKS"
-            title="Products, programs, and offers."
-            detail="See what’s currently available to help you keep learning and moving forward."
+            eyebrow="WAYS TO KEEP GROWING"
+            title="Choose the support that fits your next step."
+            detail="Explore learning and career plans, then find the level of support that works for you."
           />
           {feedLoading ? (
             <View style={styles.loadingCard}>
@@ -918,7 +949,7 @@ export default function PublicHomepage() {
                   <Text style={styles.offerDetail}>{offer.description}</Text>
                   <TouchableOpacity
                     accessibilityRole="button"
-                    onPress={() => openInternal("/offers")}
+                    onPress={() => goToPage("/pricing")}
                     style={styles.offerLink}
                   >
                     <Text style={styles.offerLinkText}>See offer details</Text>
@@ -932,7 +963,7 @@ export default function PublicHomepage() {
               title="No active offers at the moment."
               detail="Check back soon for new programs and learning offers."
               action="Browse courses"
-              onPress={() => goToSection("courses")}
+              onPress={() => goToPage("/learning")}
             />
           )}
         </View>
@@ -1073,14 +1104,14 @@ export default function PublicHomepage() {
             </View>
             <View style={styles.footerColumn}>
               <Text style={styles.footerHeading}>Explore</Text>
-              <TouchableOpacity onPress={() => goToSection("courses")} style={styles.footerLinkButton}>
-                <Text style={styles.footerLink}>Courses</Text>
+              <TouchableOpacity onPress={() => goToPage("/learning")} style={styles.footerLinkButton}>
+                <Text style={styles.footerLink}>Learning</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("career")} style={styles.footerLinkButton}>
+              <TouchableOpacity onPress={() => goToPage("/careers")} style={styles.footerLinkButton}>
                 <Text style={styles.footerLink}>Careers</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("offers")} style={styles.footerLinkButton}>
-                <Text style={styles.footerLink}>Products & offers</Text>
+              <TouchableOpacity onPress={() => goToPage("/community")} style={styles.footerLinkButton}>
+                <Text style={styles.footerLink}>Community</Text>
               </TouchableOpacity>
             </View>
             <View style={styles.footerColumn}>
@@ -1094,8 +1125,14 @@ export default function PublicHomepage() {
               >
                 <Text style={styles.footerLink}>Mock interviews</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => goToSection("faq")} style={styles.footerLinkButton}>
+              <TouchableOpacity onPress={() => goToPage("/faq")} style={styles.footerLinkButton}>
                 <Text style={styles.footerLink}>FAQs</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => goToPage("/pricing")} style={styles.footerLinkButton}>
+                <Text style={styles.footerLink}>Pricing</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => goToPage("/about")} style={styles.footerLinkButton}>
+                <Text style={styles.footerLink}>About Fanavera</Text>
               </TouchableOpacity>
             </View>
             <View style={styles.footerColumn}>
@@ -1186,7 +1223,28 @@ const styles = StyleSheet.create({
   brand: {
     alignItems: "center",
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
+  },
+  brandGlyph: {
+    alignItems: "center",
+    height: 38,
+    justifyContent: "center",
+    position: "relative",
+    width: 25,
+  },
+  brandGlyphLetter: {
+    color: colors.purple,
+    fontFamily: "Raleway_800ExtraBold",
+    fontSize: 33,
+    lineHeight: 36,
+  },
+  brandGlyphDot: {
+    backgroundColor: colors.purple,
+    borderRadius: 3,
+    bottom: 0,
+    height: 5,
+    position: "absolute",
+    width: 5,
   },
   veraAvatar: {
     backgroundColor: colors.lavender,
@@ -1194,17 +1252,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   brandName: {
-    color: colors.ink,
-    fontFamily: "Raleway_700Bold",
-    fontSize: 14,
-    letterSpacing: 1.4,
+    fontFamily: "Raleway_800ExtraBold",
+    fontSize: 23,
+    letterSpacing: -1.1,
   },
-  brandCaption: {
-    color: colors.purpleLight,
-    fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1.5,
-    marginTop: 2,
+  brandNameBase: {
+    color: colors.ink,
+  },
+  brandNameAccent: {
+    color: colors.coral,
   },
   desktopNav: {
     alignItems: "center",
@@ -1229,6 +1285,7 @@ const styles = StyleSheet.create({
   },
   navText: {
     color: colors.ink,
+    fontFamily: "Nunito_700Bold",
     fontSize: 13,
     fontWeight: "700",
   },
@@ -1411,7 +1468,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   hero: {
-    backgroundColor: colors.lavender,
+    backgroundColor: colors.bluePale,
     paddingHorizontal: 28,
     paddingTop: 58,
   },
@@ -1450,12 +1507,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  eyebrowMark: {
-    backgroundColor: colors.coral,
-    borderRadius: 5,
-    height: 8,
-    width: 8,
-  },
   heroEyebrowText: {
     color: colors.purple,
     fontSize: 9,
@@ -1464,7 +1515,7 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     color: colors.ink,
-    fontFamily: "Raleway_700Bold",
+    fontFamily: "Raleway_800ExtraBold",
     fontSize: 62,
     lineHeight: 70,
     marginTop: 24,
@@ -1668,6 +1719,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   courseSection: {
+    backgroundColor: colors.cream,
     paddingBottom: 56,
     paddingTop: 78,
   },
@@ -1688,7 +1740,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: colors.ink,
-    fontFamily: "Raleway_700Bold",
+    fontFamily: "Raleway_800ExtraBold",
     fontSize: 34,
     lineHeight: 42,
     marginTop: 9,
@@ -1984,6 +2036,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   servicesSection: {
+    backgroundColor: colors.coralPale,
     paddingBottom: 82,
     paddingTop: 82,
   },
@@ -2210,6 +2263,7 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
   offersSection: {
+    backgroundColor: colors.mint,
     paddingBottom: 82,
     paddingTop: 84,
   },
@@ -2288,7 +2342,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   blogSection: {
-    backgroundColor: "#F3EFFA",
+    backgroundColor: colors.pink,
     paddingHorizontal: 28,
     paddingVertical: 78,
   },
