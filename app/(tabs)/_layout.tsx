@@ -11,6 +11,14 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={({ route }) => {
+        const label =
+          route.name === "index"
+            ? "Home"
+            : route.name === "search/index"
+              ? "Search"
+              : route.name === "courses/index"
+                ? "Courses"
+                : "Profile";
         return {
           tabBarIcon: ({ color }) => {
             let iconName;
@@ -31,7 +39,20 @@ export default function TabsLayout() {
             );
           },
           headerShown: false,
-          tabBarShowLabel: false,
+          tabBarShowLabel: true,
+          tabBarLabel: label,
+          tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
+          tabBarActiveTintColor: "#5A40B0",
+          tabBarInactiveTintColor: "#938C9E",
+          tabBarStyle: {
+            backgroundColor: "#FFFFFF",
+            borderTopColor: "#EEEAF2",
+            borderTopWidth: 1,
+            elevation: 0,
+            height: 66,
+            paddingBottom: 7,
+            paddingTop: 7,
+          },
         };
       }}
     >
@@ -39,6 +60,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="search/index" />
       <Tabs.Screen name="courses/index" />
       <Tabs.Screen name="profile/index" />
+      <Tabs.Screen name="my-courses" options={{ tabBarButton: () => null }} />
     </Tabs>
   );
 }
