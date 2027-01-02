@@ -15,7 +15,7 @@ const navigation = [
   {
     label: "Explore courses",
     icon: "compass" as const,
-    key: "courses",
+    key: "catalog",
   },
   {
     label: "Search",
@@ -44,8 +44,8 @@ export default function WebTabsLayout() {
   const open = (key: string) => {
     if (key === "my-courses") {
       router.push("/(tabs)/my-courses");
-    } else if (key === "courses") {
-      router.push("/(tabs)/courses");
+    } else if (key === "catalog") {
+      router.push("/(tabs)/catalog");
     } else if (key === "search") {
       router.push("/(tabs)/search");
     } else if (key === "profile") {
@@ -177,7 +177,7 @@ export default function WebTabsLayout() {
         >
           <Tabs.Screen name="index" />
           <Tabs.Screen name="search/index" />
-          <Tabs.Screen name="courses/index" />
+          <Tabs.Screen name="catalog/index" />
           <Tabs.Screen name="profile/index" />
           <Tabs.Screen name="my-courses" />
         </Tabs>

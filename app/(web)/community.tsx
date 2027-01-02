@@ -1,5 +1,10 @@
-import MarketingPage from "@/components/web/marketing-page";
+import { CommunityPage } from "@/components/web/saas/pages";
+import { PageShell } from "@/components/web/saas/ui";
 
-export default function CommunityPage() {
-  return <MarketingPage kind="community" />;
+export default function CommunityRoute() {
+  return (
+    <PageShell>
+      <CommunityPage />
+    </PageShell>
+  );
 }

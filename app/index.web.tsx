@@ -1,3 +1,10 @@
-import PublicHomepage from "@/components/web/public-homepage";
+import SaaSHome from "@/components/web/saas/home";
+import { PageShell } from "@/components/web/saas/ui";
 
-export default PublicHomepage;
+export default function WebHomePage() {
+  return (
+    <PageShell>
+      <SaaSHome />
+    </PageShell>
+  );
+}

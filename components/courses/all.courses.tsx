@@ -55,7 +55,7 @@ export default function AllCourses() {
         </Text>
         <TouchableOpacity
           accessibilityRole="button"
-          onPress={() => router.push("/(tabs)/courses")}
+          onPress={() => router.push("/(tabs)/catalog")}
         >
           <Text
             style={{

@@ -1,0 +1,302 @@
+/* app/globals.css */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@400;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --black: #111111;
+    --cream: #F1EAD9;
+    --cream-light: #FBF8F1;
+    --green: #A2CD85;
+    --green-dark: #7aad5c;
+    --orange: #FF9864;
+    --orange-light: #FFF0E8;
+    --blue: #528CF0;
+    --blue-light: #EEF3FF;
+    --white: #FBF8F1;
+    --border-color: #111111;
+
+    --shadow: 4px 4px 0px #111111;
+    --shadow-lg: 6px 6px 0px #111111;
+  }
+
+  /* Stark Dark Mode Override Matrix */
+  .dark {
+    --black: #FBF8F1;
+    --cream: #12161A;       /* Deep near-black slate */
+    --cream-light: #1A1F26; /* Slightly lighter container slate */
+    --green: #89B470;
+    --green-dark: #A2CD85;
+    --orange: #E68250;
+    --orange-light: #2A1F1A;
+    --blue: #3B72D9;
+    --blue-light: #182235;
+    --white: #1A1F26;
+    --border-color: #FBF8F1;
+
+    --shadow: 4px 4px 0px #FBF8F1;
+    --shadow-lg: 6px 6px 0px #FBF8F1;
+  }
+
+  body {
+    background-color: var(--cream);
+    color: var(--black);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  
+  /* Update all base brutalist borders to track variable themes */
+  .border-black {
+    border-color: var(--border-color) !important;
+  }
+}
+
+/* Accessible high-contrast focus rings instead of soft halos */
+*:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Headings typography adjustments */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+
+@layer components {
+  /* ===== NEO-BRUTALIST CORE BASE STRUCTURES ===== */
+  .neo-btn {
+    @apply inline-flex items-center justify-center font-bold text-xs uppercase tracking-wider px-6 py-3 border-2 border-black rounded-lg transition-all duration-700 cursor-pointer select-none text-black;
+    box-shadow: var(--shadow);
+  }
+  .neo-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--black); }
+  .neo-btn:active { transform: translate(4px, 4px); box-shadow: 0px 0px 0px var(--black); }
+
+  .neo-card {
+    @apply bg-[#FBF8F1] border-2 border-black rounded-xl p-6 transition-all duration-150 text-black;
+    box-shadow: var(--shadow);
+  }
+
+  /* ===== PORTED REPOSITORY COMPONENT ADAPTATIONS ===== */
+  
+  /* Buttons Mapping */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3;
+    @apply rounded-lg font-bold text-xs uppercase tracking-wider transition-all duration-100;
+    @apply border-2 border-black text-black disabled:opacity-50 disabled:cursor-not-allowed select-none;
+    box-shadow: var(--shadow);
+  }
+  .btn:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--black); }
+  .btn:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0px 0px 0px var(--black); }
+
+  .btn-primary { @apply bg-white hover:bg-slate-50; }
+  .btn-success { @apply bg-[var(--green)] hover:bg-[var(--green-dark)]; }
+  .btn-energy  { @apply bg-[var(--orange)] hover:bg-amber-400; }
+  .btn-ai      { @apply bg-[var(--blue)] text-white hover:bg-blue-600; }
+  .btn-secondary { @apply bg-[var(--cream)] hover:bg-amber-100; }
+  .btn-outline { @apply bg-transparent border-2 border-black; }
+
+  /* Cards Mapping */
+  .card {
+    @apply bg-[var(--white)] border-2 border-black rounded-xl p-6 text-black;
+    box-shadow: var(--shadow);
+  }
+  .card-hover {
+    @apply card transition-all duration-150;
+  }
+  .card-hover:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--black);
+  }
+  .card-learning { @apply card p-6; }
+
+  /* Dashboard Stats Cards */
+  .stat-card {
+    @apply card p-6 relative overflow-hidden transition-all duration-150;
+  }
+  .stat-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .stat-card-icon {
+    @apply w-12 h-12 rounded-lg flex items-center justify-center border-2 border-black font-bold;
+    box-shadow: 2px 2px 0px var(--black);
+  }
+
+  /* Curriculum Lesson Cards */
+  .lesson-card {
+    @apply card p-5 cursor-pointer flex flex-col gap-2 transition-all duration-150;
+  }
+  .lesson-card:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--black);
+  }
+  .lesson-card-completed {
+    @apply border-2 border-black bg-[var(--green-light)];
+    box-shadow: 4px 4px 0px var(--green-dark);
+  }
+  .lesson-card-completed:hover {
+    box-shadow: 2px 2px 0px var(--green-dark);
+  }
+  .lesson-card-in-progress {
+    @apply border-2 border-black bg-white;
+    box-shadow: var(--shadow);
+  }
+
+  /* Solid Flat Progress Containers */
+  .progress-container {
+    @apply w-full bg-white border-2 border-black rounded-full h-5 overflow-hidden p-0.5;
+  }
+  .progress-bar {
+    @apply h-full rounded-full transition-all duration-500 ease-out border-r-2 border-black;
+  }
+  .progress-bar-xp      { @apply bg-[var(--orange)]; }
+  .progress-bar-lesson  { @apply bg-[var(--blue)]; }
+  .progress-bar-success { @apply bg-[var(--green)]; }
+
+  /* Badges Mapping */
+  .badge {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-md border-2 border-black font-bold text-xs uppercase tracking-wide text-black bg-white;
+    box-shadow: 1.5px 1.5px 0px var(--black);
+  }
+  .badge-primary   { @apply bg-[var(--blue-light)]; }
+  .badge-success   { @apply bg-[var(--green)]; }
+  .badge-energy    { @apply bg-[var(--orange)]; }
+  
+  .badge-difficulty-beginner     { @apply bg-[var(--green)]; }
+  .badge-difficulty-intermediate { @apply bg-[var(--orange)]; }
+  .badge-difficulty-advanced     { @apply bg-[var(--blue) text-white]; }
+
+  /* Gamified Level Badges */
+  .level-badge {
+    @apply relative inline-flex items-center justify-center;
+    @apply w-16 h-16 rounded-xl border-4 border-black text-black font-black text-xl font-mono bg-[var(--orange)];
+    box-shadow: var(--shadow);
+  }
+  .level-badge-glow {
+    @apply level-badge;
+    animation: alertBorder 2s ease-in-out infinite;
+  }
+
+  /* Achievements */
+  .achievement-badge {
+    @apply card text-center p-4 flex flex-col items-center justify-center gap-2;
+  }
+  .achievement-badge-unlocked {
+    @apply bg-white border-2 border-black;
+    box-shadow: var(--shadow-gold);
+  }
+  .achievement-badge-locked {
+    @apply opacity-40 grayscale border-dashed bg-slate-100;
+    box-shadow: none;
+  }
+
+  /* Inputs & Forms layout */
+  .input {
+    @apply w-full px-4 py-3 rounded-lg border-2 border-black font-medium text-sm;
+    @apply bg-white text-black placeholder:text-slate-500 outline-none transition-all duration-150;
+  }
+  .input:focus {
+    @apply bg-[var(--cream-light)];
+    box-shadow: 3px 3px 0px var(--black);
+  }
+  .textarea {
+    @apply input resize-none min-h-[100px];
+  }
+
+  /* Code Containers */
+  .code-block {
+    @apply bg-black text-[#A2CD85] border-2 border-black rounded-xl p-4 font-mono text-sm overflow-x-auto;
+    box-shadow: 4px 4px 0px #555555;
+  }
+  .code-inline {
+    @apply bg-black text-[#FF9864] px-1.5 py-0.5 rounded font-mono text-xs border border-black mx-0.5;
+  }
+
+  /* Streak Tracker */
+  .streak-container {
+    @apply flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-black bg-[var(--orange-light)];
+    box-shadow: var(--shadow);
+  }
+  .streak-fire { @apply text-xl animate-bounce; }
+  .streak-count { @apply font-mono font-black text-black text-base; }
+
+  /* Leaderboard Grid Context */
+  .leaderboard-item {
+    @apply flex items-center gap-4 p-4 rounded-xl border-2 border-black bg-white transition-all duration-100;
+    box-shadow: var(--shadow);
+  }
+  .leaderboard-item-current {
+    @apply leaderboard-item bg-[var(--blue-light)];
+    box-shadow: 4px 4px 0px var(--blue);
+  }
+  .leaderboard-rank {
+    @apply flex items-center justify-center w-10 h-10 rounded-lg border-2 border-black font-mono font-black text-sm bg-white;
+  }
+  .leaderboard-rank-1 { @apply bg-[var(--orange)] shadow-[2px_2px_0px_#111111]; }
+  .leaderboard-rank-2 { @apply bg-slate-200; }
+  .leaderboard-rank-3 { @apply bg-[var(--cream)]; }
+
+  /* Interactive Quiz State Elements */
+  .quiz-option {
+    @apply p-4 rounded-xl border-2 border-black bg-white cursor-pointer transition-all duration-100 font-medium text-sm text-black;
+    box-shadow: var(--shadow);
+  }
+  .quiz-option:hover { transform: translate(1px, 1px); box-shadow: 3px 3px 0px var(--black); }
+  
+  .quiz-option-selected { @apply bg-[var(--blue-light)] font-bold; box-shadow: 3px 3px 0px var(--blue); }
+  .quiz-option-correct  { @apply bg-[var(--green-light)] font-bold; box-shadow: 4px 4px 0px var(--green-dark); }
+  .quiz-option-incorrect { @apply bg-rose-100 font-bold border-rose-600; box-shadow: 4px 4px 0px rgb(225, 29, 72); }
+
+  /* AI Tutor Chat Elements */
+  .chat-message {
+    @apply max-w-[80%] p-4 rounded-xl border-2 border-black font-medium text-sm shadow-[3px_3px_0px_#111111] my-2 text-black;
+  }
+  .chat-message-user {
+    @apply chat-message ml-auto bg-[var(--orange-light)];
+  }
+  .chat-message-ai {
+    @apply chat-message mr-auto bg-white border-l-4 border-l-[var(--blue)];
+  }
+
+  /* Loading State Framework */
+  .skeleton {
+    @apply bg-black/10 animate-pulse rounded border-2 border-black/5;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* High Contrast Solid Gradients instead of blurry transitions */
+  .bg-gradient-learning { @apply bg-[var(--blue)]; }
+  .bg-gradient-success  { @apply bg-[var(--green)]; }
+  .bg-gradient-energy   { @apply bg-[var(--orange)]; }
+  .bg-gradient-ai       { @apply bg-[var(--blue)]; }
+
+  .text-gradient-learning { @apply text-[var(--blue)] font-black; }
+  .text-gradient-success  { @apply text-[var(--green-dark)] font-black; }
+  .text-gradient-energy   { @apply text-[var(--orange)] font-black; }
+  .text-gradient-ai       { @apply text-[var(--blue)] font-black; }
+
+  /* Neo-Brutalist shadow depth classes */
+  .shadow-thick { box-shadow: var(--border-thick); }
+  .shadow-neo   { box-shadow: var(--shadow); }
+  .shadow-neo-lg { box-shadow: var(--shadow-lg); }
+
+  .hover-lift { @apply transition-transform duration-100; }
+  .hover-lift:hover { @apply -translate-y-0.5; }
+}
+
+/* Animations for Brutalist Attention Flags */
+@keyframes alertBorder {
+  0%, 100% { border-color: #111111; }
+  50% { border-color: var(--orange); }
+}

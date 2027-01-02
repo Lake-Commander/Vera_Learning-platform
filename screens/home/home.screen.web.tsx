@@ -105,7 +105,7 @@ export default function LearningDashboard() {
           </View>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => router.push("/(tabs)/courses")}
+            onPress={() => router.push("/(tabs)/catalog")}
             style={styles.headerAction}
           >
             <Feather name="compass" size={16} color="#FFFFFF" />
@@ -138,7 +138,7 @@ export default function LearningDashboard() {
               onPress={() =>
                 enrolledCourses[0]
                   ? openCourse(enrolledCourses[0], true)
-                  : router.push("/(tabs)/courses")
+                  : router.push("/(tabs)/catalog")
               }
               style={styles.heroButton}
             >
@@ -287,7 +287,7 @@ export default function LearningDashboard() {
             </View>
             <TouchableOpacity
               accessibilityRole="button"
-              onPress={() => router.push("/(tabs)/courses")}
+              onPress={() => router.push("/(tabs)/catalog")}
               style={styles.emptyButton}
             >
               <Text style={styles.emptyButtonText}>Browse courses</Text>
@@ -303,7 +303,7 @@ export default function LearningDashboard() {
           </View>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => router.push("/(tabs)/courses")}
+            onPress={() => router.push("/(tabs)/catalog")}
             style={styles.textAction}
           >
             <Text style={styles.textActionLabel}>All courses</Text>

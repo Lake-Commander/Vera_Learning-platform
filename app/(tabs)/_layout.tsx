@@ -16,7 +16,7 @@ export default function TabsLayout() {
             ? "Home"
             : route.name === "search/index"
               ? "Search"
-              : route.name === "courses/index"
+              : route.name === "catalog/index"
                 ? "Courses"
                 : "Profile";
         return {
@@ -26,7 +26,7 @@ export default function TabsLayout() {
               iconName = require("@/assets/icons/HouseSimple.png");
             } else if (route.name === "search/index") {
               iconName = require("@/assets/icons/search.png");
-            } else if (route.name === "courses/index") {
+            } else if (route.name === "catalog/index") {
               iconName = require("@/assets/icons/BookBookmark.png");
             } else if (route.name === "profile/index") {
               iconName = require("@/assets/icons/User.png");
@@ -58,7 +58,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="search/index" />
-      <Tabs.Screen name="courses/index" />
+      <Tabs.Screen name="catalog/index" />
       <Tabs.Screen name="profile/index" />
       <Tabs.Screen name="my-courses" options={{ tabBarButton: () => null }} />
     </Tabs>

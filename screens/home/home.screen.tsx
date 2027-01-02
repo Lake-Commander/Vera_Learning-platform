@@ -119,7 +119,7 @@ export default function HomeScreen() {
           </Text>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => router.push("/(tabs)/courses")}
+            onPress={() => router.push("/(tabs)/catalog")}
             style={styles.heroButton}
           >
             <Text style={styles.heroButtonText}>Explore courses</Text>
@@ -234,7 +234,7 @@ export default function HomeScreen() {
             </View>
             <TouchableOpacity
               accessibilityRole="button"
-              onPress={() => router.push("/(tabs)/courses")}
+              onPress={() => router.push("/(tabs)/catalog")}
               style={styles.emptyAction}
             >
               <Text style={styles.emptyActionText}>Browse courses</Text>
@@ -250,7 +250,7 @@ export default function HomeScreen() {
           </View>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => router.push("/(tabs)/courses")}
+            onPress={() => router.push("/(tabs)/catalog")}
             style={styles.seeAllButton}
           >
             <Text style={styles.seeAllText}>Browse</Text>

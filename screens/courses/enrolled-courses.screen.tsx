@@ -127,7 +127,7 @@ export default function EnrolledCoursesScreen() {
             ) : !courses.length ? (
               <TouchableOpacity
                 accessibilityRole="button"
-                onPress={() => router.push("/(tabs)/courses")}
+                onPress={() => router.push("/(tabs)/catalog")}
                 style={styles.retry}
               >
                 <Text style={styles.retryText}>Explore courses</Text>

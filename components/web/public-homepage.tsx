@@ -25,25 +25,25 @@ import HoverLift from "@/components/web/hover-lift";
 import { apiRequest } from "@/utils/api";
 
 const lightColors = {
-  ink: "#171717",
+  ink: "#111111",
   purple: "#5B43CF",
-  purpleDark: "#211A35",
+  purpleDark: "#1C1730",
   purpleLight: "#725DD7",
   brandAccent: "#B58A1D",
   gold: "#684FDB",
-  goldPale: "#F2EFFF",
-  cream: "#FAFAFB",
-  white: "#FFFFFF",
+  goldPale: "#F3EEDC",
+  cream: "#F1EAD9",
+  white: "#FBF8F1",
   muted: "#667085",
-  line: "#E7E7EC",
+  line: "#111111",
   lavender: "#F3F1FC",
-  coral: "#735BE0",
-  coralPale: "#F5F3FC",
+  coral: "#B58A1D",
+  coralPale: "#F7F1E2",
   green: "#684FDB",
   blue: "#684FDB",
-  bluePale: "#F7F6FA",
-  mint: "#F4F3F9",
-  pink: "#F7F5FB",
+  bluePale: "#F3F1FC",
+  mint: "#F7F1E2",
+  pink: "#FBF8F1",
   buttonText: "#FFFFFF",
 };
 
@@ -864,6 +864,31 @@ export default function PublicHomepage() {
           </View>
         </View>
 
+        <View
+          style={[styles.howSection, isMobile && styles.howSectionMobile]}
+          nativeID="how-it-works"
+        >
+          <View style={styles.howInner}>
+            <SectionHeading
+              eyebrow="A SIMPLE WAY FORWARD"
+              title="Turn a big goal into your next small win."
+              detail="A clear path from choosing what matters to building steady progress, one focused session at a time."
+            />
+            <View style={[styles.howGrid, isMobile && styles.howGridMobile]}>
+              {productHighlights.map((item, index) => (
+                <View
+                  key={item.number}
+                  style={[styles.howCard, index === 1 && styles.howCardAccent]}
+                >
+                  <Text style={styles.howNumber}>{item.number}</Text>
+                  <Text style={styles.howTitle}>{item.title}</Text>
+                  <Text style={styles.howDetail}>{item.detail}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+
         <View style={styles.productSection}>
           <View style={[styles.productInner, isMobile && styles.productInnerMobile]}>
             <View style={styles.productCopy}>
@@ -875,17 +900,6 @@ export default function PublicHomepage() {
                 Discover a course, build a steady study rhythm, and keep your progress
                 moving in a learning space made for your goals.
               </Text>
-              <View style={styles.productHighlights}>
-                {productHighlights.map((item) => (
-                  <View key={item.number} style={styles.productHighlight}>
-                    <Text style={styles.productHighlightNumber}>{item.number}</Text>
-                    <View style={styles.productHighlightCopy}>
-                      <Text style={styles.productHighlightTitle}>{item.title}</Text>
-                      <Text style={styles.productHighlightDetail}>{item.detail}</Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
               <View style={[styles.productActions, isMobile && styles.productActionsMobile]}>
                 <PrimaryButton onPress={openLogin}>
                   <Text style={styles.primaryButtonText}>Open the LMS</Text>
@@ -930,15 +944,16 @@ export default function PublicHomepage() {
                 </View>
                 <View style={styles.productDashboardMain}>
                   <Text style={styles.productDashboardEyebrow}>YOUR LEARNING</Text>
-                  <Text style={styles.productDashboardTitle}>Keep going, you’re on track.</Text>
+                  <Text style={styles.productDashboardTitle}>A workspace made for progress.</Text>
                   <View style={styles.productDashboardStats}>
                     <View style={styles.productDashboardStat}>
-                      <Text style={styles.productDashboardStatValue}>03</Text>
-                      <Text style={styles.productDashboardStatLabel}>Active courses</Text>
+                      <Text style={styles.productDashboardStatLabel}>Courses</Text>
                     </View>
                     <View style={styles.productDashboardStat}>
-                      <Text style={styles.productDashboardStatValue}>04</Text>
-                      <Text style={styles.productDashboardStatLabel}>Study days</Text>
+                      <Text style={styles.productDashboardStatLabel}>Practice</Text>
+                    </View>
+                    <View style={styles.productDashboardStat}>
+                      <Text style={styles.productDashboardStatLabel}>Study plan</Text>
                     </View>
                   </View>
                   <View style={styles.productCourseCard}>
@@ -949,12 +964,11 @@ export default function PublicHomepage() {
                       style={styles.productCourseImage}
                     />
                     <View style={styles.productCourseCopy}>
-                      <Text style={styles.productCourseEyebrow}>CONTINUE LEARNING</Text>
-                      <Text style={styles.productCourseTitle}>Build your next skill</Text>
-                      <Text style={styles.productCourseMeta}>Module 4 · 8 lessons</Text>
-                      <View style={styles.productProgressTrack}>
-                        <View style={styles.productProgressFill} />
-                      </View>
+                      <Text style={styles.productCourseEyebrow}>EXPLORE THE CATALOGUE</Text>
+                      <Text style={styles.productCourseTitle}>Find a path for your goal</Text>
+                      <Text style={styles.productCourseMeta}>
+                        Lessons, practice, and progress in one place
+                      </Text>
                     </View>
                   </View>
                   <View style={styles.productReminder}>
@@ -1472,6 +1486,27 @@ export default function PublicHomepage() {
 }
 
 function createStyles(colors: HomepagePalette) {
+  const neoCard = {
+    borderColor: colors.ink,
+    borderRadius: 12,
+    borderWidth: 2,
+    elevation: 3,
+    shadowColor: colors.ink,
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 0,
+  };
+  const neoButton = {
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 2,
+    elevation: 2,
+    shadowColor: colors.ink,
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 0,
+  };
+
   return StyleSheet.create({
   page: {
     backgroundColor: colors.cream,
@@ -1507,8 +1542,8 @@ function createStyles(colors: HomepagePalette) {
   },
   header: {
     backgroundColor: colors.white,
-    borderBottomColor: colors.line,
-    borderBottomWidth: 1,
+    borderBottomColor: colors.ink,
+    borderBottomWidth: 2,
     position: "relative",
     zIndex: 5,
   },
@@ -1540,22 +1575,27 @@ function createStyles(colors: HomepagePalette) {
     gap: 4,
   },
   navLink: {
-    borderRadius: 18,
+    borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 10,
   },
   navLinkHover: {
     backgroundColor: colors.lavender,
+    borderColor: colors.ink,
+    borderWidth: 1,
   },
   cardHover: {
-    borderColor: colors.purpleLight,
-    shadowColor: colors.purple,
-    shadowOpacity: 0.13,
-    shadowRadius: 16,
+    backgroundColor: colors.lavender,
+    shadowColor: colors.ink,
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 0.22,
+    shadowRadius: 0,
   },
   navTrigger: {
     alignItems: "center",
-    borderRadius: 18,
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 1,
     flexDirection: "row",
     gap: 5,
     paddingHorizontal: 12,
@@ -1565,7 +1605,7 @@ function createStyles(colors: HomepagePalette) {
     backgroundColor: colors.lavender,
   },
   navText: {
-    color: colors.ink,
+    color: colors.buttonText,
     fontFamily: "Nunito_700Bold",
     fontSize: 13,
     fontWeight: "700",
@@ -1581,9 +1621,9 @@ function createStyles(colors: HomepagePalette) {
     gap: 12,
   },
   primaryButton: {
+    ...neoCard,
     alignItems: "center",
     backgroundColor: colors.gold,
-    borderRadius: 24,
     flexDirection: "row",
     gap: 10,
     justifyContent: "center",
@@ -1591,15 +1631,16 @@ function createStyles(colors: HomepagePalette) {
     paddingHorizontal: 18,
   },
   primaryButtonHover: {
-    backgroundColor: colors.purple,
+    backgroundColor: colors.purpleLight,
   },
   primaryButtonDark: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.purpleDark,
   },
   primaryButtonText: {
     color: colors.buttonText,
     fontSize: 13,
     fontWeight: "800",
+    textTransform: "uppercase",
   },
   primaryButtonArrow: {
     color: colors.buttonText,
@@ -1608,9 +1649,10 @@ function createStyles(colors: HomepagePalette) {
   },
   mobileMenuButton: {
     alignItems: "center",
-    borderColor: colors.line,
-    borderRadius: 13,
-    borderWidth: 1,
+    backgroundColor: colors.white,
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 2,
     height: 42,
     justifyContent: "center",
     width: 46,
@@ -1628,20 +1670,14 @@ function createStyles(colors: HomepagePalette) {
     zIndex: 6,
   },
   megaMenuInner: {
+    ...neoCard,
     alignSelf: "center",
     backgroundColor: colors.white,
-    borderColor: colors.line,
-    borderRadius: 20,
-    borderWidth: 1,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 20,
     maxWidth: 1224,
     padding: 22,
-    shadowColor: colors.ink,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.16,
-    shadowRadius: 26,
     width: "100%",
   },
   megaMenuColumn: {
@@ -1707,9 +1743,9 @@ function createStyles(colors: HomepagePalette) {
     marginTop: 6,
   },
   megaMenuFeatureButton: {
+    ...neoButton,
     alignSelf: "flex-start",
     backgroundColor: colors.gold,
-    borderRadius: 17,
     marginTop: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -1746,7 +1782,7 @@ function createStyles(colors: HomepagePalette) {
     paddingBottom: 0,
   },
   hero: {
-    backgroundColor: colors.bluePale,
+    backgroundColor: colors.cream,
     paddingHorizontal: 28,
     paddingTop: 58,
   },
@@ -1774,12 +1810,10 @@ function createStyles(colors: HomepagePalette) {
     paddingBottom: 0,
   },
   heroEyebrow: {
+    ...neoCard,
     alignItems: "center",
     alignSelf: "flex-start",
     backgroundColor: colors.white,
-    borderColor: colors.line,
-    borderRadius: 18,
-    borderWidth: 1,
     flexDirection: "row",
     gap: 8,
     paddingHorizontal: 12,
@@ -1797,6 +1831,7 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 62,
     lineHeight: 70,
     marginTop: 24,
+    textTransform: "uppercase",
   },
   heroTitleMobile: {
     fontSize: 45,
@@ -1824,10 +1859,11 @@ function createStyles(colors: HomepagePalette) {
     flexDirection: "column",
   },
   secondaryButton: {
+    ...neoCard,
     alignItems: "center",
+    backgroundColor: colors.white,
     borderColor: colors.purple,
-    borderRadius: 24,
-    borderWidth: 1,
+    borderWidth: 2,
     justifyContent: "center",
     minHeight: 46,
     paddingHorizontal: 18,
@@ -1836,6 +1872,7 @@ function createStyles(colors: HomepagePalette) {
     color: colors.purple,
     fontSize: 13,
     fontWeight: "800",
+    textTransform: "uppercase",
   },
   heroProof: {
     alignItems: "center",
@@ -1864,9 +1901,9 @@ function createStyles(colors: HomepagePalette) {
   },
   heroVisual: {
     alignSelf: "stretch",
-    borderColor: colors.white,
-    borderRadius: 28,
-    borderWidth: 6,
+    borderColor: colors.ink,
+    borderRadius: 14,
+    borderWidth: 4,
     flex: 1,
     maxHeight: 450,
     maxWidth: 560,
@@ -1874,9 +1911,9 @@ function createStyles(colors: HomepagePalette) {
     overflow: "hidden",
     position: "relative",
     shadowColor: colors.ink,
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.18,
-    shadowRadius: 28,
+    shadowOffset: { width: 8, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 0,
   },
   heroVisualMobile: {
     alignSelf: "center",
@@ -1898,8 +1935,9 @@ function createStyles(colors: HomepagePalette) {
     top: 0,
   },
   heroImageLabel: {
-    backgroundColor: colors.gold,
-    borderRadius: 18,
+    ...neoCard,
+    backgroundColor: colors.brandAccent,
+    borderRadius: 8,
     left: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -1913,11 +1951,9 @@ function createStyles(colors: HomepagePalette) {
     letterSpacing: 1,
   },
   heroVeraCard: {
+    ...neoCard,
     alignItems: "center",
     backgroundColor: colors.white,
-    borderColor: "rgba(255,255,255,0.7)",
-    borderRadius: 19,
-    borderWidth: 1,
     bottom: 17,
     flexDirection: "row",
     gap: 12,
@@ -1949,8 +1985,8 @@ function createStyles(colors: HomepagePalette) {
   heroStats: {
     alignItems: "center",
     alignSelf: "center",
-    borderTopColor: colors.line,
-    borderTopWidth: 1,
+    borderTopColor: colors.ink,
+    borderTopWidth: 2,
     flexDirection: "row",
     justifyContent: "center",
     marginTop: 35,
@@ -1978,6 +2014,7 @@ function createStyles(colors: HomepagePalette) {
     color: colors.ink,
     fontSize: 12,
     fontWeight: "700",
+    textTransform: "uppercase",
   },
   heroStatDivider: {
     backgroundColor: colors.line,
@@ -2018,6 +2055,7 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 38,
     lineHeight: 46,
     marginTop: 13,
+    textTransform: "uppercase",
   },
   productTitleMobile: {
     fontSize: 31,
@@ -2029,36 +2067,6 @@ function createStyles(colors: HomepagePalette) {
     lineHeight: 23,
     marginTop: 13,
     maxWidth: 440,
-  },
-  productHighlights: {
-    gap: 15,
-    marginTop: 25,
-  },
-  productHighlight: {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    gap: 13,
-  },
-  productHighlightNumber: {
-    color: colors.brandAccent,
-    fontFamily: "Raleway_700Bold",
-    fontSize: 12,
-    marginTop: 1,
-    width: 24,
-  },
-  productHighlightCopy: {
-    flex: 1,
-  },
-  productHighlightTitle: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "800",
-  },
-  productHighlightDetail: {
-    color: "#BDB6CA",
-    fontSize: 11,
-    lineHeight: 17,
-    marginTop: 3,
   },
   productActions: {
     alignItems: "center",
@@ -2072,10 +2080,9 @@ function createStyles(colors: HomepagePalette) {
     flexDirection: "column",
   },
   productSecondaryButton: {
+    ...neoButton,
     alignItems: "center",
-    borderColor: "#80749E",
-    borderRadius: 24,
-    borderWidth: 1,
+    backgroundColor: colors.purpleDark,
     flexDirection: "row",
     gap: 8,
     justifyContent: "center",
@@ -2086,6 +2093,7 @@ function createStyles(colors: HomepagePalette) {
     color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "800",
+    textTransform: "uppercase",
   },
   productSecondaryButtonArrow: {
     color: colors.brandAccent,
@@ -2093,18 +2101,12 @@ function createStyles(colors: HomepagePalette) {
     fontWeight: "800",
   },
   productPreviewFrame: {
+    ...neoCard,
     backgroundColor: "#FFFFFF",
-    borderColor: "rgba(255,255,255,0.22)",
-    borderRadius: 23,
-    borderWidth: 1,
     flex: 1.15,
     maxWidth: 620,
     minWidth: 0,
     padding: 18,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.25,
-    shadowRadius: 28,
   },
   productPreviewFrameMobile: {
     flex: 0,
@@ -2147,14 +2149,18 @@ function createStyles(colors: HomepagePalette) {
   },
   productDashboard: {
     backgroundColor: "#F7F6FA",
-    borderRadius: 15,
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 2,
     flexDirection: "row",
     gap: 13,
     padding: 12,
   },
   productSidebar: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 11,
+    borderColor: colors.ink,
+    borderRadius: 6,
+    borderWidth: 1,
     gap: 12,
     padding: 10,
     width: 104,
@@ -2216,28 +2222,23 @@ function createStyles(colors: HomepagePalette) {
   },
   productDashboardStat: {
     backgroundColor: "#FFFFFF",
-    borderColor: "#EBE9F1",
-    borderRadius: 8,
+    borderColor: colors.ink,
+    borderRadius: 5,
     borderWidth: 1,
     flex: 1,
     paddingHorizontal: 9,
     paddingVertical: 7,
   },
-  productDashboardStatValue: {
-    color: "#4F3BB6",
-    fontFamily: "Raleway_800ExtraBold",
-    fontSize: 16,
-  },
   productDashboardStatLabel: {
     color: "#777482",
     fontSize: 7,
-    marginTop: 2,
+    fontWeight: "700",
   },
   productCourseCard: {
     alignItems: "center",
     backgroundColor: "#FFFFFF",
-    borderColor: "#EBE9F1",
-    borderRadius: 9,
+    borderColor: colors.ink,
+    borderRadius: 6,
     borderWidth: 1,
     flexDirection: "row",
     gap: 9,
@@ -2270,24 +2271,12 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 7,
     marginTop: 2,
   },
-  productProgressTrack: {
-    backgroundColor: "#E8E5F0",
-    borderRadius: 4,
-    height: 4,
-    marginTop: 6,
-    overflow: "hidden",
-    width: "100%",
-  },
-  productProgressFill: {
-    backgroundColor: colors.purple,
-    borderRadius: 4,
-    height: "100%",
-    width: "68%",
-  },
   productReminder: {
     alignItems: "center",
     backgroundColor: "#EEEAFE",
-    borderRadius: 9,
+    borderColor: colors.ink,
+    borderRadius: 6,
+    borderWidth: 1,
     flexDirection: "row",
     gap: 8,
     marginTop: 9,
@@ -2313,6 +2302,58 @@ function createStyles(colors: HomepagePalette) {
     maxWidth: 1224,
     paddingHorizontal: 28,
     width: "100%",
+  },
+  howSection: {
+    backgroundColor: colors.white,
+    paddingHorizontal: 28,
+    paddingVertical: 68,
+  },
+  howSectionMobile: {
+    paddingHorizontal: 18,
+    paddingVertical: 52,
+  },
+  howInner: {
+    alignSelf: "center",
+    maxWidth: 1224,
+    width: "100%",
+  },
+  howGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 16,
+  },
+  howGridMobile: {
+    flexDirection: "column",
+  },
+  howCard: {
+    ...neoCard,
+    backgroundColor: colors.bluePale,
+    flex: 1,
+    minHeight: 190,
+    minWidth: 220,
+    padding: 21,
+  },
+  howCardAccent: {
+    backgroundColor: colors.lavender,
+  },
+  howNumber: {
+    color: colors.brandAccent,
+    fontFamily: "Raleway_800ExtraBold",
+    fontSize: 24,
+  },
+  howTitle: {
+    color: colors.ink,
+    fontFamily: "Raleway_700Bold",
+    fontSize: 17,
+    lineHeight: 23,
+    marginTop: 22,
+    textTransform: "uppercase",
+  },
+  howDetail: {
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 8,
   },
   courseSection: {
     backgroundColor: colors.cream,
@@ -2340,6 +2381,7 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 34,
     lineHeight: 42,
     marginTop: 9,
+    textTransform: "uppercase",
   },
   sectionTitleCentered: {
     textAlign: "center",
@@ -2363,10 +2405,8 @@ function createStyles(colors: HomepagePalette) {
     flexDirection: "column",
   },
   courseCard: {
+    ...neoCard,
     backgroundColor: colors.white,
-    borderColor: colors.line,
-    borderRadius: 18,
-    borderWidth: 1,
     flexBasis: "23%",
     flexGrow: 1,
     minWidth: 225,
@@ -2385,9 +2425,11 @@ function createStyles(colors: HomepagePalette) {
     width: "100%",
   },
   courseCategory: {
-    backgroundColor: colors.gold,
-    borderRadius: 14,
-    color: colors.ink,
+    backgroundColor: colors.purpleDark,
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 1,
+    color: colors.buttonText,
     fontSize: 9,
     fontWeight: "900",
     left: 12,
@@ -2422,6 +2464,7 @@ function createStyles(colors: HomepagePalette) {
     lineHeight: 23,
     marginTop: 12,
     minHeight: 46,
+    textTransform: "uppercase",
   },
   courseDescription: {
     color: colors.muted,
@@ -2470,8 +2513,8 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 16,
   },
   loadingCard: {
+    ...neoCard,
     backgroundColor: colors.lavender,
-    borderRadius: 16,
     padding: 22,
   },
   loadingText: {
@@ -2480,11 +2523,9 @@ function createStyles(colors: HomepagePalette) {
     fontWeight: "700",
   },
   feedEmpty: {
+    ...neoCard,
     alignItems: "center",
     backgroundColor: colors.lavender,
-    borderColor: colors.line,
-    borderRadius: 17,
-    borderWidth: 1,
     flexDirection: "row",
     gap: 14,
     padding: 18,
@@ -2504,15 +2545,16 @@ function createStyles(colors: HomepagePalette) {
     marginTop: 4,
   },
   feedEmptyAction: {
+    ...neoButton,
     backgroundColor: colors.gold,
-    borderRadius: 18,
     paddingHorizontal: 13,
     paddingVertical: 9,
   },
   feedEmptyActionText: {
-    color: colors.ink,
+    color: colors.buttonText,
     fontSize: 10,
     fontWeight: "900",
+    textTransform: "uppercase",
   },
   promoSection: {
     backgroundColor: colors.goldPale,
@@ -2524,12 +2566,10 @@ function createStyles(colors: HomepagePalette) {
     paddingVertical: 30,
   },
   promoBanner: {
+    ...neoCard,
     alignItems: "center",
     alignSelf: "center",
     backgroundColor: colors.white,
-    borderColor: colors.line,
-    borderRadius: 22,
-    borderWidth: 1,
     flexDirection: "row",
     gap: 30,
     maxWidth: 1168,
@@ -2544,7 +2584,7 @@ function createStyles(colors: HomepagePalette) {
     padding: 10,
   },
   promoImageWrap: {
-    borderRadius: 16,
+    borderRadius: 8,
     height: 330,
     overflow: "hidden",
     position: "relative",
@@ -2559,8 +2599,10 @@ function createStyles(colors: HomepagePalette) {
     width: "100%",
   },
   promoImageBadge: {
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 1,
     backgroundColor: colors.gold,
-    borderRadius: 16,
     bottom: 12,
     left: 12,
     paddingHorizontal: 10,
@@ -2590,6 +2632,7 @@ function createStyles(colors: HomepagePalette) {
     lineHeight: 36,
     marginTop: 9,
     maxWidth: 410,
+    textTransform: "uppercase",
   },
   promoDetail: {
     color: colors.muted,
@@ -2663,10 +2706,8 @@ function createStyles(colors: HomepagePalette) {
     flexDirection: "column",
   },
   serviceCard: {
+    ...neoCard,
     backgroundColor: colors.white,
-    borderColor: colors.line,
-    borderRadius: 19,
-    borderWidth: 1,
     flex: 1,
     minWidth: 240,
     overflow: "hidden",
@@ -2690,6 +2731,7 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 18,
     lineHeight: 25,
     marginTop: 9,
+    textTransform: "uppercase",
   },
   serviceDetail: {
     color: colors.muted,
@@ -2774,8 +2816,8 @@ function createStyles(colors: HomepagePalette) {
     lineHeight: 18,
   },
   jobFeed: {
+    ...neoCard,
     backgroundColor: colors.white,
-    borderRadius: 20,
     flex: 1.2,
     padding: 20,
   },
@@ -2821,9 +2863,9 @@ function createStyles(colors: HomepagePalette) {
     marginTop: 4,
   },
   jobApplyButton: {
+    ...neoButton,
     alignItems: "center",
     backgroundColor: colors.goldPale,
-    borderRadius: 17,
     flexDirection: "row",
     gap: 5,
     paddingHorizontal: 10,
@@ -2833,6 +2875,7 @@ function createStyles(colors: HomepagePalette) {
     color: colors.ink,
     fontSize: 9,
     fontWeight: "900",
+    textTransform: "uppercase",
   },
   jobApplyArrow: {
     color: colors.purple,
@@ -2872,10 +2915,8 @@ function createStyles(colors: HomepagePalette) {
     flexDirection: "column",
   },
   offerCard: {
+    ...neoCard,
     backgroundColor: colors.goldPale,
-    borderColor: colors.line,
-    borderRadius: 18,
-    borderWidth: 1,
     flex: 1,
     minHeight: 220,
     minWidth: 220,
@@ -2914,6 +2955,7 @@ function createStyles(colors: HomepagePalette) {
     fontSize: 19,
     lineHeight: 25,
     marginTop: 19,
+    textTransform: "uppercase",
   },
   offerDetail: {
     color: colors.muted,
@@ -2981,8 +3023,8 @@ function createStyles(colors: HomepagePalette) {
     flexDirection: "column",
   },
   blogCard: {
+    ...neoCard,
     backgroundColor: colors.white,
-    borderRadius: 18,
     flex: 1,
     minWidth: 250,
     overflow: "hidden",
@@ -2996,9 +3038,11 @@ function createStyles(colors: HomepagePalette) {
     width: "100%",
   },
   blogCategory: {
-    backgroundColor: colors.gold,
-    borderRadius: 14,
-    color: colors.ink,
+    backgroundColor: colors.purpleDark,
+    borderColor: colors.ink,
+    borderRadius: 8,
+    borderWidth: 1,
+    color: colors.buttonText,
     fontSize: 9,
     fontWeight: "900",
     left: 13,
@@ -3016,6 +3060,7 @@ function createStyles(colors: HomepagePalette) {
     fontFamily: "Raleway_700Bold",
     fontSize: 17,
     lineHeight: 24,
+    textTransform: "uppercase",
   },
   blogExcerpt: {
     color: colors.muted,
@@ -3049,9 +3094,9 @@ function createStyles(colors: HomepagePalette) {
     flex: 0.9,
   },
   faqVeraCard: {
+    ...neoCard,
     alignItems: "center",
     backgroundColor: colors.lavender,
-    borderRadius: 17,
     flexDirection: "row",
     gap: 12,
     marginTop: 20,
@@ -3075,8 +3120,8 @@ function createStyles(colors: HomepagePalette) {
     flex: 1.1,
   },
   faqItem: {
-    borderBottomColor: colors.line,
-    borderBottomWidth: 1,
+    borderBottomColor: colors.ink,
+    borderBottomWidth: 2,
   },
   faqQuestion: {
     alignItems: "center",
@@ -3108,9 +3153,10 @@ function createStyles(colors: HomepagePalette) {
     paddingBottom: 58,
   },
   bottomBannerInner: {
+    ...neoCard,
     alignItems: "center",
     alignSelf: "center",
-    borderRadius: 24,
+    borderRadius: 14,
     flexDirection: "row",
     justifyContent: "space-between",
     maxWidth: 1168,
@@ -3140,6 +3186,7 @@ function createStyles(colors: HomepagePalette) {
     fontFamily: "Raleway_700Bold",
     fontSize: 31,
     marginTop: 9,
+    textTransform: "uppercase",
   },
   bottomBannerDetail: {
     color: "#E6DFF1",

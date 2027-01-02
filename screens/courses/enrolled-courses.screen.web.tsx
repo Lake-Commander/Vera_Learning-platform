@@ -79,7 +79,7 @@ export default function EnrolledCoursesScreen() {
           </View>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => router.push("/(tabs)/courses")}
+            onPress={() => router.push("/(tabs)/catalog")}
             style={styles.exploreButton}
           >
             <Feather name="plus" size={16} color="#FFFFFF" />
@@ -175,7 +175,7 @@ export default function EnrolledCoursesScreen() {
             </Text>
             <TouchableOpacity
               accessibilityRole="button"
-              onPress={() => router.push("/(tabs)/courses")}
+              onPress={() => router.push("/(tabs)/catalog")}
               style={styles.exploreButton}
             >
               <Text style={styles.exploreButtonText}>Explore courses</Text>
